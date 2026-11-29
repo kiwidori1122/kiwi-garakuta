@@ -47,9 +47,13 @@ def main() -> None:
     tasks.extend((item["slug"], "upstreams", u["url"]) for item in catalog for u in item.get("upstreams", []))
     tasks.extend((item["slug"], "model_sources", m["url"]) for item in catalog for m in item.get("model_sources", []))
     settings = json.loads((ROOT / "site-settings.json").read_text(encoding="utf-8"))
-    mod_download = settings.get("kiwi_helper", {}).get("download_url")
-    if mod_download:
-        tasks.append(("kiwi-helper", "download_url", mod_download))
+    for mod in ("kiwi_helper", "stock_compass"):
+        mod_download = settings.get(mod, {}).get("download_url")
+        if mod_download:
+            slug = mod.replace("_", "-")
+            tasks.append((slug, "download_url", mod_download))
+            if mod == "stock_compass":
+                tasks.append((slug, "sha256", mod_download + ".sha256"))
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(available, (url for _, _, url in tasks)))
     for (slug, field, url), ok in zip(tasks, results):

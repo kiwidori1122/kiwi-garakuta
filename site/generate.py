@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 from validation import require_tool, SLUG
 from render import BASE, Site
+from minecraft_mods import COMPASS_ROUTE, ROUTE as MODS_ROUTE, compass, index as minecraft_index
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
@@ -77,6 +78,8 @@ def main():
         raise ValueError('Output must be a normal directory inside this project')
     site = Site(settings, support, catalog, discovery, downloads)
     pages = {'/': site.home(), '/guide/': site.guide(), '/streaming/': site.streaming(), '/stream-trophy/': site.stream_trophy(), '/stream-trophy/streamers/': site.stream_trophy_streamers(), '/apex-rank-overlay/': site.apex_overlay(), '/kiwi-helper/': site.kiwi_helper(), '/404.html': site.not_found()}
+    pages[MODS_ROUTE] = minecraft_index(site)
+    pages[COMPASS_ROUTE] = compass(site)
     pages.update({f'/tools/{tool["slug"]}/': site.tool(tool) for tool in catalog})
     pages.update({f'/categories/{category["id"]}/': site.home(category) for category in categories})
     if DIST.exists():

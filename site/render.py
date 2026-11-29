@@ -25,6 +25,7 @@ def icon(name, extra=''):
     shapes = {
         'image': '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>',
         'media': '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4Z"/>',
+        'minecraft': '<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10M3 11l4 2v2l5 3 5-3v-2l4-2"/>',
         'document': '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
         'files': '<path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 9h18"/>',
         'pc': '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4M7 8h5m-5 4h9"/>',
@@ -99,28 +100,41 @@ class Site:
         return f'約{self.downloads[slug]["bytes"] / 1_000_000:.1f} MB'
 
     def page(self, title, description, body, path, *, catalog=False):
+        from kiwi_helper import HERO_ALT, HERO_IMAGE, ROUTE as HELPER_ROUTE
+        from minecraft_mods import COMPASS_ROUTE, ROUTE as MODS_ROUTE, SCREENSHOT, SCREENSHOT_ALT
+
         full_title = self.settings['site_name'] if path == '/' else title + ' | ' + self.settings['site_name']
         script = f'<script src="{asset_url("catalog.js")}" defer></script>' if catalog else ''
         robots = '<meta name="robots" content="noindex">' if path == '/404.html' else ''
         tool_slug = path.removeprefix('/tools/').strip('/')
         share_image = self.tools[tool_slug]['screenshot'] if tool_slug in self.tools else '/assets/screenshots/kiwi-image-workbench-public.png'
         share_alt = (self.tools[tool_slug]['name'] if tool_slug in self.tools else 'きうい画像・PNG工房') + 'の動作画面'
-        share_width, share_height = image_size(share_image)
         if path == '/streaming/':
             share_image, share_alt = '/assets/screenshots/stream-trophy-admin.png', '配信トロフィーの管理画面'
-            share_width, share_height = image_size(share_image)
-        if path.startswith('/stream-trophy/'):
+        elif path.startswith('/stream-trophy/'):
             share_image, share_alt = '/assets/screenshots/stream-trophy-collection.png', '配信トロフィーのトロフィー図鑑'
-            share_width, share_height = image_size(share_image)
-        elif path == '/kiwi-helper/':
-            from kiwi_helper import HERO_ALT, HERO_IMAGE
+        elif path == HELPER_ROUTE:
             share_image, share_alt = HERO_IMAGE, HERO_ALT
-            share_width, share_height = image_size(share_image)
+        elif path in (MODS_ROUTE, COMPASS_ROUTE):
+            share_image, share_alt = SCREENSHOT, SCREENSHOT_ALT
         elif path == '/apex-rank-overlay/':
             share_image, share_alt = '/assets/screenshots/apex-rank-overlay.png', 'Apexランク表示オーバーレイ'
-            share_width, share_height = image_size(share_image)
-        area = 'streaming' if path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/') else 'viewers' if path.startswith('/stream-trophy/') else '' if path == '/kiwi-helper/' else 'software'
-        nav_items = [('software', '/#software', 'Windowsソフト'), ('streaming', '/streaming/', '配信者向け'), ('viewers', '/stream-trophy/', '視聴者向け')]
+        share_width, share_height = image_size(share_image)
+
+        if path in (MODS_ROUTE, COMPASS_ROUTE, HELPER_ROUTE):
+            area = 'minecraft'
+        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/'):
+            area = 'streaming'
+        elif path.startswith('/stream-trophy/'):
+            area = 'viewers'
+        else:
+            area = 'software'
+        nav_items = [
+            ('software', '/#software', 'Windowsソフト'),
+            ('minecraft', MODS_ROUTE, 'Minecraft MOD'),
+            ('streaming', '/streaming/', '配信者向け'),
+            ('viewers', '/stream-trophy/', '視聴者向け'),
+        ]
         navigation = ''.join(f'<a href="{url}"' + (' aria-current="page"' if path == url else ' aria-current="location"' if key == area and path != '/' else '') + f'>{label}</a>' for key, url, label in nav_items)
         return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -134,8 +148,8 @@ class Site:
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="きういのガラクタ置き場 ホーム"><img src="/assets/favicon.svg" width="36" height="36" alt=""><span>きういの<span class="brand-break">ガラクタ置き場</span></span></a>
 <nav class="main-nav" aria-label="メインメニュー">{navigation}<a href="/#about">きういについて</a></nav></div></header>
 <main id="main" class="wrap" tabindex="-1">{body}</main>
-<footer class="site-footer"><div class="wrap footer-grid"><div><a class="footer-brand" href="/">{esc(self.settings['site_name'])}</a><p>楽しく遊ぶための、小さな道具たち。<br>Windowsソフトと、配信を楽しむツールを公開しています。</p></div>
-<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
+<footer class="site-footer"><div class="wrap footer-grid"><div><a class="footer-brand" href="/">{esc(self.settings['site_name'])}</a><p>Windowsソフト、Minecraft MOD、配信を楽しむツールを公開しています。</p></div>
+<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
 <div>{self.socials()}<p><a href="{esc(self.settings['contact_url'])}" rel="noopener noreferrer">お問い合わせはXのDMへ ↗</a></p></div></div>
 <div class="wrap footer-bottom"><span>各ソフトのライセンスと出典は詳細ページに記載しています。</span><a href="#main">ページの先頭へ ↑</a></div></footer></body></html>'''
 
@@ -160,18 +174,21 @@ class Site:
 <p id="search-help" class="search-help">用途や、統合前のソフト名でも探せます。<span class="keyboard-hint"> <kbd>/</kbd> で検索へ</span></p><noscript><p class="search-help">キーワード検索にはJavaScriptが必要です。下のカテゴリからソフトを選べます。</p></noscript></form>'''
 
     def home(self, category=None):
+        from minecraft_mods import ROUTE as MODS_ROUTE
+
         chosen = category['id'] if category else 'all'
         if category:
             hero = f'<nav class="crumb" aria-label="パンくず"><a href="/">ホーム</a><span>/</span><span>{esc(category["label"])}</span></nav><section class="category-hero"><div class="eyebrow">目的から選ぶ</div><h1>{esc(category["label"])}</h1><p class="lead">{esc(category["description"])}</p>{self.search(category)}</section>'
         else:
             picks = ''.join(f'<a class="quick-pick" href="/tools/{f["slug"]}/"><span class="pick-icon">{icon(self.meta[f["slug"]]["category"])}</span><span><strong>{esc(self.tools[f["slug"]]["name"].removeprefix("きうい"))}</strong><small>{esc(f["reason"])}</small></span>{icon("arrow")}</a>' for f in self.discovery['featured'])
             examples = ''.join(f'<a href="/?q={quote(term)}#software" data-search-example="{esc(term)}">{esc(term)}</a>' for term in ['写真', 'PDF', '文字起こし', 'ファイルを送る'])
-            hero = f'''<section class="site-intro" aria-labelledby="site-title"><p class="section-kicker">きういのガラクタ置き場</p><h1 id="site-title">遊びも、いつもの作業も。<br>ちょっと楽しく、ちょっと便利に。</h1><p class="lead">日常で役立つWindowsソフトから、配信の演出や参加のお楽しみまで。<br>使いたいものを、入口から選んでください。</p>
+            hero = f'''<section class="site-intro" aria-labelledby="site-title"><p class="section-kicker">きういのガラクタ置き場</p><h1 id="site-title">遊びも、いつもの作業も。<br>ちょっと楽しく、ちょっと便利に。</h1><p class="lead">日常で役立つWindowsソフトやMinecraftのMOD、配信を楽しむためのツールを公開しています。</p>
 <nav class="destination-grid" aria-label="目的別の入口">
 <a class="destination destination-daily" href="#software"><span class="destination-icon">{icon('files')}</span><h2>Windowsソフト</h2><p>写真・PDF・動画・ファイル整理。<br>日々の「ちょっと面倒」を手軽に。</p><span class="destination-link">{len(self.active)}本のソフトを探す</span></a>
+<a class="destination destination-minecraft" href="{MODS_ROUTE}"><span class="destination-icon">{icon('minecraft')}</span><h2>Minecraft MOD</h2><p>畑仕事を任せたり、倉庫の素材を探したり。Minecraft Java版で使えます。</p><span class="destination-link">MOD一覧を見る</span></a>
 <a class="destination destination-streaming" href="/streaming/"><span class="destination-icon">{icon('media')}</span><h2>配信者向け</h2><p>配信に演出や楽しみを足す。<br>OBSの表示・視聴者トロフィー。</p><span class="destination-link">自分の配信で使うツールを見る</span></a>
 <a class="destination destination-viewers" href="/stream-trophy/"><span class="destination-icon">{icon('check')}</span><h2>視聴者向け</h2><p>コメントや一緒に見た時間を記録。<br>配信トロフィーを集めて楽しむ。</p><span class="destination-link">トロフィーの参加方法を見る</span></a>
-</nav><a class="quick-pick minecraft-entry" href="/kiwi-helper/"><span class="pick-icon">{icon('check')}</span><span><strong>お手伝いさんbot Mod</strong><small>Minecraft Java版の畑や整地を、きういちゃんにおまかせ</small></span>{icon('arrow')}</a></section>
+</nav></section>
 <section class="home-hero daily-start" aria-labelledby="daily-title"><div class="hero-copy"><div class="section-kicker">PCの作業に使うなら</div><h2 id="daily-title">Windowsの、小さな便利道具。</h2><p class="lead">写真を整える。PDFをまとめる。ファイルを渡す。<br>使い道やソフト名から探せます。</p>{self.search()}<div class="search-examples"><span>たとえば</span>{examples}</div></div>
 <aside class="quick-start" aria-label="日常の作業におすすめ"><div class="section-kicker">まずはこのあたりから</div>{picks}<a class="guide-link" href="/guide/">はじめて使う方へ：ZIPの開き方</a></aside></section>'''
         counts = {c: sum(self.meta[t['slug']]['category'] == c for t in self.active) for c in self.categories}
@@ -194,7 +211,7 @@ class Site:
                 entries += f'<article class="journey"><h3>{esc(journey["title"])}</h3><p>{esc(journey["description"])}</p><ol>{links}</ol></article>'
             journeys = f'<section class="workflow-section" aria-labelledby="workflow-title"><div class="section-heading"><div><p class="section-kicker">こんなときに</p><h2 id="workflow-title">やりたいことから、道具を選ぶ。</h2></div></div><div class="journey-grid">{entries}</div></section>'
         profile = f'''<section class="profile" id="about" aria-labelledby="profile-title"><div class="profile-heading"><img src="/assets/favicon.svg" alt="" width="64" height="64"><div><span class="section-kicker">このサイトの人</span><h2 id="profile-title">{esc(self.settings['profile_name'])}です。</h2></div></div><div><p>{esc(self.settings['profile_text'])}</p>{self.socials()}</div></section>'''
-        description = f'{category["description"]}。Windows 11用の無料ソフトを用途から探せます。' if category else 'Windows向けの無料ソフト、配信者向けのOBSツール、視聴者向けの配信トロフィー。使い道に合わせて探せる、きういの道具置き場です。'
+        description = f'{category["description"]}。Windows 11用の無料ソフトを用途から探せます。' if category else 'Windows向けの無料ソフト、Minecraft Java版のMOD、OBSで使う配信ツールを公開しています。'
         return self.page(category['label'] if category else self.settings['site_name'], description, hero + listing + journeys + profile, f'/categories/{chosen}/' if category else '/', catalog=True)
 
     def shot(self, src, caption, lazy=True):
