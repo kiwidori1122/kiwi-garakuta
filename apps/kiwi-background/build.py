@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 NAME = "KiwiBackground"
 
 
@@ -79,7 +79,7 @@ bundle=COLLECT(gui,worker,a.binaries,a.datas,name={NAME!r},upx=False)
                         ("Tk-LICENSE.terms", Path(sys.base_prefix) / "tcl/tk8.6/license.terms"),
                         ("OpenSSL-LICENSE.txt", ROOT.parent / "kiwi-phone-screen/OpenSSL-LICENSE.txt")]:
         shutil.copy2(path, licenses / label)
-    notices = ["きうい背景消し 0.1.0", "rembg 2.0.89 U2netp preprocessing/prediction: MIT; adapted source in engine.py.",
+    notices = ["きうい背景消し 0.1.1", "rembg 2.0.89 U2netp preprocessing/prediction: MIT; adapted source in engine.py.",
                "U2Netp model: U-2-Net (Apache-2.0), ONNX distribution from rembg v0.0.0.",
                "CPU inference uses the separately replaceable ONNX Runtime library (MIT).",
                "Python, Tcl/Tk, Pillow, NumPy, ONNX Runtime and other dependency licenses are in licenses/.",
