@@ -8,6 +8,7 @@ Windows 11 x64向けの小さな無料ソフトを公開しています。人気
 
 | ソフト | できること | 元になったツール |
 | --- | --- | --- |
+| [きうい背景消し](https://kiwi-garakuta.pages.dev/tools/kiwi-background/) | 写真の背景をPC内で切り抜き、透明PNG・背景色付きPNG・白黒マスクに保存する | [rembg](https://github.com/danielgatis/rembg) |
 | [きういスマホ画面](https://kiwi-garakuta.pages.dev/tools/kiwi-phone-screen/) | Androidスマホの画面をPCに映して、マウスで操作したり録画したりする | [scrcpy](https://github.com/Genymobile/scrcpy) |
 | [きうい動画一覧シート](https://kiwi-garakuta.pages.dev/tools/kiwi-video-sheet/) | 動画の場面を時刻付きの一覧画像にまとめ、PNG・JPEGで保存する | [FFmpeg](https://github.com/FFmpeg/FFmpeg) |
 | [きうい無音カット](https://kiwi-garakuta.pages.dev/tools/kiwi-silence/) | 録音や動画の無音を詰め、残る長さを確認して別名保存する | [Auto-Editor](https://github.com/WyattBlue/auto-editor) |

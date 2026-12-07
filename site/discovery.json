@@ -37,6 +37,27 @@
     }
   ],
   "tools": {
+    "kiwi-background": {
+      "category": "image",
+      "tags": [
+        "背景を透明に",
+        "画像を切り抜く",
+        "オフライン"
+      ],
+      "keywords": [
+        "背景削除",
+        "背景消し",
+        "切り抜き",
+        "透過PNG",
+        "商品写真",
+        "背景透過",
+        "rembg",
+        "U2Net"
+      ],
+      "alias_names": [
+        "きうい背景削除"
+      ]
+    },
     "kiwi-phone-screen": {
       "category": "pc",
       "tags": [

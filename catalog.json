@@ -1,5 +1,56 @@
 [
   {
+    "slug": "kiwi-background",
+    "name": "きうい背景消し",
+    "summary": "写真の背景を消して、透明なPNGに。商品画像や素材の切り抜きを、ネット接続なしで行えます。",
+    "features": [
+      "PNG・JPEG・WebP・BMPを選び、主役のまわりを透明にしたPNGを保存します。",
+      "処理前と処理後を並べて確認できます。透明部分は市松模様で表示します。",
+      "透明PNGのほか、好きな背景色を付けたPNG、白黒マスクでも保存できます。",
+      "輪郭をくっきりさせる、透明な余白を切り詰める設定があります。",
+      "一度に100枚まで順番に処理します。元画像は変更せず、同名の保存画像も上書きしません。",
+      "モデルを同梱しています。画像を外部へ送信せず、ネット接続なしで使えます。"
+    ],
+    "steps": [
+      "ZIPをすべて展開し、KiwiBackground.exeを起動します。",
+      "「画像を選ぶ」で、背景を消したい画像を1枚または複数選びます。",
+      "保存方法を選びます。通常は「透明PNG」のままで使えます。",
+      "「背景を消して保存」を押して保存先のフォルダーを選び、できあがりを確認します。"
+    ],
+    "limitations": "Windows 11 x64用のインストーラーなしZIPです。rembgのU2Netp処理をもとにした非公式GUIで、軽量U2NetpモデルをCPUで実行します。1枚40 MB・2000万画素、一度に100枚まで。PNG・JPEG・WebP・BMPの静止画像に対応し、保存はPNGのみです。髪の毛・ガラス・複雑な背景などは、きれいに切り抜けない場合があります。手動修正、別モデルの選択、GPU専用設定、アルファマッティング、rembgの全コマンド、動画・カメラ入力には対応していません。元画像の撮影情報などのメタデータは出力へ引き継ぎません。中止しても、すでに保存された画像は残ります。KiwiBackgroundWorker.exeと_internalフォルダーも必要です。",
+    "screenshot": "/assets/screenshots/kiwi-background-public.jpg",
+    "download_url": "https://github.com/kiwidori1122/kiwi-garakuta/releases/download/kiwi-background-v0.1.1/KiwiBackground-0.1.1-win11-x64.zip",
+    "source_url": "https://github.com/kiwidori1122/kiwi-garakuta/tree/main/apps/kiwi-background",
+    "upstream_url": "https://github.com/danielgatis/rembg",
+    "upstream_license": "rembg：MIT。U-2-Net／U2Netpモデル：Apache-2.0。ONNX Runtime：MIT。Python・Tcl/Tk・Pillow・NumPy等のライセンスと通知をZIPに同梱。",
+    "upstreams": [
+      {
+        "name": "rembg",
+        "url": "https://github.com/danielgatis/rembg",
+        "license": "MIT"
+      },
+      {
+        "name": "U-2-Net",
+        "url": "https://github.com/xuebinqin/U-2-Net",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "ONNX Runtime",
+        "url": "https://onnxruntime.ai/",
+        "license": "MIT"
+      }
+    ],
+    "model_sources": [
+      {
+        "name": "U2Netp (rembg公式ONNX配布)",
+        "url": "https://github.com/danielgatis/rembg/releases/tag/v0.0.0",
+        "license": "Apache-2.0 (U-2-Net)"
+      }
+    ],
+    "amazon_links": [],
+    "windows_test_passed": true
+  },
+  {
     "slug": "kiwi-phone-screen",
     "name": "きういスマホ画面",
     "summary": "Androidスマホの画面を、PCの大きな画面に。USBケーブルでつなぐだけで映せて、マウスで操作したり録画したりできます。",

@@ -43,7 +43,9 @@ def require_tool(item: dict) -> None:
     if not item.get("windows_test_passed"):
         raise ValueError(f"Windows test not passed: {item['slug']}")
     for upstream in item.get("upstreams", []):
-        if not upstream.get("name") or not upstream.get("license") or not upstream.get("url", "").startswith("https://github.com/"):
+        if (not upstream.get("name") or not upstream.get("license") or
+                not (upstream.get("url", "").startswith("https://github.com/") or
+                     upstream.get("url") == "https://onnxruntime.ai/")):
             raise ValueError(f"Invalid upstream project: {item['slug']}")
     for model in item.get("model_sources", []):
         parsed = urlparse(model.get("url", ""))
