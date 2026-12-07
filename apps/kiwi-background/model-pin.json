@@ -1,0 +1,9 @@
+{
+  "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx",
+  "size": 4574861,
+  "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+  "model": "u2netp",
+  "rembg_version": "2.0.89",
+  "upstream_source": "https://github.com/danielgatis/rembg/blob/v2.0.89/rembg/sessions/u2netp.py",
+  "model_source": "https://github.com/xuebinqin/U-2-Net"
+}
