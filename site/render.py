@@ -119,11 +119,13 @@ class Site:
             share_image, share_alt = SCREENSHOT, SCREENSHOT_ALT
         elif path == '/apex-rank-overlay/':
             share_image, share_alt = '/assets/screenshots/apex-rank-overlay.png', 'Apexランク表示オーバーレイ'
+        elif path == '/stream-hub/':
+            share_image, share_alt = '/assets/screenshots/kiwi-stream-hub.png', 'きうい配信まとめパネル'
         share_width, share_height = image_size(share_image)
 
         if path in (MODS_ROUTE, COMPASS_ROUTE, HELPER_ROUTE):
             area = 'minecraft'
-        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/'):
+        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/', '/stream-hub/'):
             area = 'streaming'
         elif path.startswith('/stream-trophy/'):
             area = 'viewers'
@@ -281,11 +283,11 @@ class Site:
         cards = ''.join(f'<article class="streaming-card"><a class="streaming-card-link" href="{esc(t["url"])}">{image(t["image"], t["image_alt"], lazy=False)}<div class="streaming-card-body"><p class="section-kicker">{esc(t["purpose"])}</p><h2>{esc(t["name"])}</h2><p>{esc(t["summary"])}</p><p class="streaming-requires">{esc(t["requires"])}</p><span class="destination-link">機能・導入方法を見る</span></div></a></article>' for t in tools)
         editing = ''.join(self.card(self.tools[slug], order=n) for n, slug in enumerate(('kiwi-silence', 'kiwi-transcribe', 'kiwi-video-sheet')))
         body = f'''<nav class="crumb" aria-label="パンくず"><a href="/">ホーム</a><span>/</span><span>配信者向け</span></nav>
-<section class="guide-hero streaming-hero"><p class="section-kicker">自分の配信で使う</p><h1>配信に、もうひとつ<br>楽しみを足そう。</h1><p class="lead">OBSにランクを表示したり、視聴者とトロフィーを集めたり。<br>配信する人のためのツールと、導入方法をまとめました。</p><nav class="page-nav" aria-label="配信者向けページの内容"><a href="#live-tools">配信で使う</a><a href="#recording-tools">録画・編集に使う</a><a href="#viewer-guide">視聴者に案内する</a></nav></section>
+<section class="guide-hero streaming-hero"><p class="section-kicker">自分の配信で使う</p><h1>配信に、もうひとつ<br>楽しみを足そう。</h1><p class="lead">YouTube・Twitch・Xに同時配信したり、OBSにランクを表示したり、視聴者とトロフィーを集めたり。<br>配信する人のためのツールと、導入方法をまとめました。</p><nav class="page-nav" aria-label="配信者向けページの内容"><a href="#live-tools">配信で使う</a><a href="#recording-tools">録画・編集に使う</a><a href="#viewer-guide">視聴者に案内する</a></nav></section>
 <section id="live-tools" class="streaming-section" aria-labelledby="live-title"><div class="section-heading"><div><h2 id="live-title">配信の画面と、参加のお楽しみ</h2><p>設定ページや必要な準備は、それぞれの詳細ページから確認できます。</p></div></div><div class="streaming-grid">{cards}</div></section>
 <section id="recording-tools" class="streaming-section" aria-labelledby="recording-title"><div class="section-heading"><div><h2 id="recording-title">配信のあと、録画を使いやすく</h2><p>Windows 11 x64向けのソフトです。録画や音声の整理にも使えます。</p></div></div><div class="tool-grid">{editing}</div><p><a href="/#software">Windowsソフトをすべて見る</a></p></section>
 <aside id="viewer-guide" class="viewer-callout" aria-labelledby="viewer-title"><div><p class="section-kicker">配信を見に来た方へ</p><h2 id="viewer-title">トロフィーへの参加はこちら</h2><p>視聴者用の拡張と参加方法は、専用ページにまとめています。</p></div><a class="button" href="/stream-trophy/">視聴者向けの参加案内</a></aside>'''
-        return self.page('配信者向けツール', 'OBSで使うApexランク表示、YouTubeの視聴者トロフィー、録画や音声の整理に使える無料ツール。導入方法と必要な準備をご案内します。', body, '/streaming/')
+        return self.page('配信者向けツール', 'YouTube・Twitch・Xへの同時配信パネル、OBSで使うApexランク表示、YouTubeの視聴者トロフィー、録画や音声の整理に使える無料ツール。導入方法と必要な準備をご案内します。', body, '/streaming/')
 
     def stream_trophy(self):
         from stream_trophy import content
@@ -298,6 +300,10 @@ class Site:
     def apex_overlay(self):
         from stream_trophy import apex_overlay
         return self.page('Apexランク表示オーバーレイ', 'Apex Legendsのランク・RP・今日の増減・目標までの残りRPを表示する、無料のOBS用ブラウザソース。URLを作って貼るだけ。', apex_overlay(self.settings), '/apex-rank-overlay/')
+
+    def stream_hub(self):
+        from stream_hub import DESCRIPTION, ROUTE, TITLE, content
+        return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE)
 
     def kiwi_helper(self):
         from kiwi_helper import DESCRIPTION, ROUTE, TITLE, content

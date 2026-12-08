@@ -1,5 +1,14 @@
 [
   {
+    "name": "きうい配信まとめパネル",
+    "url": "/stream-hub/",
+    "purpose": "同時配信する",
+    "summary": "YouTube（横・縦）・Twitch・Xへの配信をボタン1つで開始・終了。3つのコメントを1列にまとめて配信画面にも出せます。",
+    "requires": "準備：OBS・Windows（APIキー不要）",
+    "image": "/assets/screenshots/kiwi-stream-hub.png",
+    "image_alt": "配信まとめパネルとコメント欄"
+  },
+  {
     "name": "配信トロフィー",
     "url": "/stream-trophy/streamers/",
     "purpose": "視聴者と楽しむ",
