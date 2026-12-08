@@ -1,0 +1,16 @@
+THIRD-PARTY NOTICES
+===================
+
+kiwi_hub_helper.exe is built with the Go toolchain and contains the Go standard
+library and runtime. The Go license is reproduced below (added at build time from
+the toolchain that built this release).
+
+This kit does not include OBS Studio, obs-websocket, Aitum Vertical or any other
+plugin. They are separate products with their own licenses.
+
+YouTube, Twitch and X are trademarks of their respective owners. This kit is not
+affiliated with or endorsed by them.
+
+----------------------------------------------------------------------
+Go (https://go.dev) - BSD 3-Clause License
+----------------------------------------------------------------------

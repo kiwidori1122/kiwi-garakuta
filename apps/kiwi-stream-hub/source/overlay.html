@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>コメント欄（YouTube＋Twitch＋X）</title>
+<!--
+  OBSのブラウザソース用。背景は透明。
+  URL: http://<補助プログラムが動いているPC>:18766/overlay
+  オプション(URLの後ろに付ける):
+    ?max=20      表示しておく最大件数(既定 20)
+    &hide=60     コメントを○秒後に消す(既定 0 = 消さない)
+    &scale=1.2   全体の大きさ(既定 1)
+    &mark=0      YouTube/Twitch/Xのマークを出さない
+  カスタムCSSは空にしておく(OBSの初期値の body の背景指定も消す)
+-->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap');
+  :root { --kiwi:#8fc43f; --kiwi-dark:#4f7a1c; --seed:#3b2a1a; --cream:#fffbea; --skin:#a6784a; --scale:1; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent !important; }
+  body { font-family: 'M PLUS Rounded 1c', 'Yu Gothic UI', 'Meiryo', sans-serif; }
+  #list { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 0 4px 2px; zoom: var(--scale); }
+
+  .c { display: flex; align-items: flex-start; gap: 10px; margin: 6px 4px; padding: 8px 12px;
+    background: rgba(255, 251, 234, .93); border: 3px solid var(--skin); border-radius: 16px;
+    box-shadow: 0 4px 0 rgba(59, 42, 26, .3); animation: kiwi-in .35s ease-out;
+    transition: opacity .6s, transform .6s; word-break: break-word; }
+  .c.out { opacity: 0; transform: translateX(-24px); }
+  @keyframes kiwi-in { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .av { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--kiwi); flex: none; object-fit: cover;
+    background: var(--cream); }
+  .av.ini { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;
+    color: #fff; border-color: #9a5cff; }
+  .body { min-width: 0; flex: 1; }
+  .top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nm { font-size: 15px; font-weight: 800; color: var(--kiwi-dark); }
+  .nm.owner { color: #c0569b; }
+  .nm.moderator { color: #3a7bd5; }
+  .nm.member { color: #2e8b57; }
+  .mk { font-size: 10px; font-weight: 800; color: #fff; border-radius: 5px; padding: 0 5px; line-height: 16px; }
+  .mk.yt { background: #e8323f; }
+  .mk.tw { background: #9a5cff; }
+  .mk.x { background: #111; }
+  .amt { font-size: 13px; font-weight: 800; background: #e0a100; color: #fff; border-radius: 6px; padding: 0 6px; line-height: 18px; }
+  .tx { display: block; font-size: 19px; font-weight: 500; line-height: 1.4; color: var(--seed); }
+  .tx img { height: 24px; vertical-align: -5px; margin: 0 1px; }
+  .tx.big img { height: 48px; }
+
+  .c.paid { border-color: #e0a100; background: rgba(255, 244, 200, .96); }
+  .c.member { border-color: #2e8b57; background: rgba(232, 248, 226, .96); }
+  .c.system { border-color: #9a5cff; background: rgba(243, 236, 255, .96); }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script>
+"use strict";
+const q = new URLSearchParams(location.search);
+const MAX = Math.max(1, parseInt(q.get("max") || "20", 10) || 20);
+const HIDE = Math.max(0, parseFloat(q.get("hide") || "0") || 0);
+const MARK = q.get("mark") !== "0";
+const scale = parseFloat(q.get("scale") || "1");
+if (scale > 0) document.documentElement.style.setProperty("--scale", String(scale));
+
+const list = document.getElementById("list");
+const IMG_OK = /^https:\/\/([a-z0-9-]+\.)*(ggpht\.com|googleusercontent\.com|ytimg\.com|jtvnw\.net|youtube\.com|twimg\.com)\//i;
+const MARK_TEXT = { yt: "YouTube", tw: "Twitch", x: "X" };
+const TW_COLORS = ["#ff7f50", "#1e90ff", "#2e8b57", "#daa520", "#d2691e", "#5f9ea0", "#ff69b4", "#8a2be2", "#b22222", "#4f7a1c"];
+const seen = new Set();
+
+function roleClass(m) {
+  const b = m.badges || [];
+  if (b.includes("owner")) return "owner";
+  if (b.includes("moderator")) return "moderator";
+  if (b.includes("member")) return "member";
+  return "";
+}
+
+function avatar(m) {
+  if (m.photo && IMG_OK.test(m.photo)) {
+    const im = document.createElement("img");
+    im.className = "av"; im.src = m.photo; im.referrerPolicy = "no-referrer";
+    im.onerror = () => im.replaceWith(initial(m));
+    return im;
+  }
+  return initial(m);
+}
+function initial(m) {
+  const d = document.createElement("div");
+  d.className = "av ini";
+  let h = 0; for (const ch of (m.name || "?")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  d.style.background = m.src === "tw" && m.color ? m.color : TW_COLORS[h % TW_COLORS.length];
+  d.style.borderColor = m.src === "tw" ? "#9a5cff" : m.src === "x" ? "#111" : "var(--kiwi)";
+  d.textContent = Array.from(m.name || "?")[0];
+  return d;
+}
+
+function add(m) {
+  const key = m.src + ":" + m.id;
+  if (m.id) { if (seen.has(key)) return; seen.add(key); if (seen.size > 3000) seen.clear(); }
+
+  const row = document.createElement("div");
+  row.className = "c " + (m.kind || "chat");
+  row.dataset.key = key;
+  row.appendChild(avatar(m));
+
+  const body = document.createElement("div"); body.className = "body";
+  const top = document.createElement("div"); top.className = "top";
+  const nm = document.createElement("span"); nm.className = "nm " + roleClass(m); nm.textContent = m.name || "";
+  top.appendChild(nm);
+  if (MARK) { const mk = document.createElement("span"); mk.className = "mk " + m.src; mk.textContent = MARK_TEXT[m.src] || m.src; top.appendChild(mk); }
+  if (m.paid) { const a = document.createElement("span"); a.className = "amt"; a.textContent = m.paid; top.appendChild(a); }
+  body.appendChild(top);
+
+  const tx = document.createElement("span"); tx.className = "tx";
+  const parts = m.parts || [];
+  // スタンプだけのコメントは大きく出す
+  if (parts.length > 0 && parts.length <= 3 && parts.every((p) => p.t === "img")) tx.classList.add("big");
+  for (const p of parts) {
+    if (p.t === "img" && IMG_OK.test(p.v)) {
+      const im = document.createElement("img"); im.src = p.v; im.alt = p.alt || ""; im.referrerPolicy = "no-referrer";
+      im.onerror = () => im.replaceWith(document.createTextNode(p.alt || ""));
+      tx.appendChild(im);
+    } else {
+      tx.appendChild(document.createTextNode(p.t === "img" ? (p.alt || "") : p.v));
+    }
+  }
+  if (tx.childNodes.length) body.appendChild(tx);
+  row.appendChild(body);
+  list.appendChild(row);
+
+  while (list.children.length > MAX) list.firstChild.remove();
+  // 枠からはみ出した古いものは消す
+  while (list.children.length > 1 && list.firstChild.getBoundingClientRect().top < 0) list.firstChild.remove();
+  if (HIDE > 0) setTimeout(() => { row.classList.add("out"); setTimeout(() => row.remove(), 700); }, HIDE * 1000);
+}
+
+// 配信元(X)で消されたコメントを外す
+function removeMsg(m) {
+  const key = m.src + ":" + m.id;
+  seen.add(key);
+  for (const el of list.querySelectorAll(".c")) if (el.dataset.key === key) el.remove();
+}
+
+let es;
+function connect() {
+  es = new EventSource("/overlay/events");
+  es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === "chat") add(m); else if (m.type === "remove") removeMsg(m); } catch {} };
+}
+connect();
+window.addEventListener("resize", () => {
+  while (list.children.length > 1 && list.firstChild.getBoundingClientRect().top < 0) list.firstChild.remove();
+});
+</script>
+</body>
+</html>

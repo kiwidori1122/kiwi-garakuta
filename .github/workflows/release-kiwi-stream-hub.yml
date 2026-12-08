@@ -1,0 +1,62 @@
+name: Release Kiwi Stream Hub
+
+on:
+  push:
+    tags:
+      - kiwi-stream-hub-v*
+
+permissions:
+  contents: write
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Keep file bytes as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.7'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.2'
+      - name: Test helper
+        working-directory: apps/kiwi-stream-hub/source
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+      - name: Check extension scripts
+        run: |
+          node --check apps/kiwi-stream-hub/kiwi_x_chat/page.js
+          node --check apps/kiwi-stream-hub/kiwi_x_chat/content.js
+          node --check apps/kiwi-stream-hub/kiwi_x_chat/background.js
+          python -c "import json;json.load(open('apps/kiwi-stream-hub/kiwi_x_chat/manifest.json',encoding='utf-8'))"
+      - name: Build portable ZIP
+        run: python apps/kiwi-stream-hub/build.py
+      - name: Check ZIP contents
+        shell: pwsh
+        run: |
+          @'
+          from zipfile import ZipFile
+          with ZipFile('apps/kiwi-stream-hub/KiwiStreamHub-1.0.0-win-x64.zip') as z:
+              names = set(z.namelist())
+              need = {'kiwi_stream_hub/' + n for n in ('kiwi_hub_helper.exe', 'kiwi_stream_hub.lua', 'README.txt', 'LICENSE',
+                      'THIRD-PARTY-NOTICES.txt', 'kiwi_x_chat/manifest.json', 'kiwi_x_chat/page.js', 'source/main.go')}
+              assert need <= names, need - names
+              assert not any(n.endswith(('.json',)) and 'secrets' in n for n in names)
+              assert 'BSD' in z.read('kiwi_stream_hub/THIRD-PARTY-NOTICES.txt').decode('utf-8')
+          print('ZIP contents OK')
+          '@ | python -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release view "${{ github.ref_name }}" --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output 'Release already exists; keeping verified asset.'
+            exit 0
+          }
+          gh release create "${{ github.ref_name }}" "apps/kiwi-stream-hub/KiwiStreamHub-1.0.0-win-x64.zip" --title "きうい配信まとめパネル 1.0.0" --notes "OBS用の無料キット。YouTube（横・縦）・Twitch・Xへの同時配信をボタン1つで開始・終了し、YouTube・Twitch・Xのコメントを1列にまとめて表示します。Windows 11 x64 / OBS Studio向け。使い方はZIP内のREADME.txtを参照してください。"

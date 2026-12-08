@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Kiwi X Chat Bridge",
+  "version": "1.0.1",
+  "description": "X Live Studio のライブチャットを、配信まとめパネル(kiwi_stream_hub)のコメント欄に送ります。送り先はこのPC(127.0.0.1)だけです。",
+  "host_permissions": ["http://127.0.0.1:18765/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://studio.x.com/*"],
+      "js": ["page.js"],
+      "world": "MAIN",
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://studio.x.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

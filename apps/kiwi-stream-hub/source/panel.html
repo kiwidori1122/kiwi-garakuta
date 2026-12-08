@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>配信まとめパネル</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #1d1f24;
+    --panel: #26292f;
+    --line: #363a42;
+    --text: #e8e8ea;
+    --sub: #9aa0aa;
+    --green: #7ccf5a;
+    --red: #ff4d5e;
+    --yt: #ff2d3f;
+    --tw: #9a5cff;
+    --x: #e7e9ea;
+    --warn: #f2b84b;
+    --fs: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Yu Gothic UI", "Meiryo UI", "Segoe UI", sans-serif; font-size: 13px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; background: #333842; border: 1px solid #454b56;
+    border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover { background: #3c424d; }
+  button:disabled { opacity: .5; cursor: default; }
+  input { font: inherit; color: var(--text); background: #15171b; border: 1px solid #454b56;
+    border-radius: 6px; padding: 5px 8px; width: 100%; min-width: 0; }
+  input:focus { outline: 1px solid var(--green); }
+
+  /* 上: 配信ボタンと状態 */
+  #top { padding: 8px; background: var(--panel); border-bottom: 1px solid var(--line); flex: none; }
+  #mainBtn { width: 100%; padding: 10px; font-size: 16px; font-weight: 700; border: none; border-radius: 8px;
+    background: var(--green); color: #10210a; }
+  #mainBtn:hover { filter: brightness(1.08); }
+  #mainBtn.live { background: var(--red); color: #fff; }
+  #mainBtn.confirm { background: var(--warn); color: #2a1c00; }
+  #lamps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+  .lamp { background: #1b1d22; border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .lamp .row { display: flex; align-items: center; gap: 5px; }
+  .lamp .dot { width: 9px; height: 9px; border-radius: 50%; background: #555; flex: none; }
+  .lamp.on .dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .lamp.wait .dot { background: var(--warn); }
+  .lamp.err .dot { background: var(--warn); animation: blink 1s infinite; }
+  .lamp .name { font-weight: 700; white-space: nowrap; }
+  .lamp .st { color: var(--sub); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @keyframes blink { 50% { opacity: .3; } }
+  #xBar { display: none; margin-top: 6px; gap: 6px; align-items: center; font-size: 11px; color: var(--sub); }
+  #xBar.show { display: flex; }
+  #xBar .grow { flex: 1; line-height: 1.4; }
+  #xBar button { flex: none; padding: 3px 8px; font-size: 12px; }
+  #msg { margin-top: 6px; font-size: 12px; color: var(--warn); min-height: 0; }
+  #msg:empty { display: none; }
+
+  /* 設定 */
+  #settingsBar { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  #settingsBar .grow { flex: 1; color: var(--sub); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #settings { display: none; padding: 8px; background: var(--panel); border-bottom: 1px solid var(--line);
+    overflow-y: auto; max-height: 70vh; flex: none; }
+  #settings.open { display: block; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; padding: 6px 8px 8px; }
+  legend { color: var(--green); font-weight: 700; padding: 0 4px; }
+  .f { margin-top: 6px; }
+  .f label { display: block; color: var(--sub); font-size: 11px; margin-bottom: 2px; }
+  .f .now { color: var(--sub); font-size: 11px; margin-top: 2px; }
+  .inrow { display: flex; gap: 4px; }
+  .inrow button { flex: none; }
+  .note { color: var(--sub); font-size: 11px; margin-top: 4px; line-height: 1.5; }
+  details.adv { margin: 0 0 8px; }
+  details.adv summary { color: var(--sub); font-size: 11px; cursor: pointer; margin-bottom: 6px; }
+  .lamp.unused { opacity: .55; }
+
+  /* コメント */
+  #chatWrap { position: relative; flex: 1; min-height: 0; }
+  #chat { position: absolute; inset: 0; overflow-y: auto; padding: 4px 6px 8px; font-size: var(--fs); }
+  .c { display: flex; gap: 6px; padding: 4px 2px; border-bottom: 1px solid #262930; align-items: flex-start;
+    line-height: 1.45; word-break: break-word; animation: slidein .25s ease-out; }
+  @keyframes slidein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .src { flex: none; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 1px 4px; margin-top: 3px; color: #fff; }
+  .src.yt { background: var(--yt); }
+  .src.tw { background: var(--tw); }
+  .src.x { background: #000; border: 1px solid #555; }
+  .av { width: 22px; height: 22px; border-radius: 50%; flex: none; background: #333; object-fit: cover; }
+  .body { min-width: 0; flex: 1; }
+  .nm { font-weight: 700; margin-right: 6px; }
+  .bdg { font-size: 10px; border-radius: 3px; padding: 0 3px; margin-right: 3px; vertical-align: 1px; }
+  .bdg.owner { background: #f2c94c; color: #222; }
+  .bdg.moderator { background: #5e84f1; color: #fff; }
+  .bdg.member { background: #2e9e5b; color: #fff; }
+  .bdg.vip { background: #e005b9; color: #fff; }
+  .tx img { height: 1.5em; vertical-align: middle; margin: 0 1px; }
+  .c.paid { background: rgba(242, 184, 75, .16); border-left: 3px solid var(--warn); }
+  .c.member { background: rgba(46, 158, 91, .16); border-left: 3px solid #2e9e5b; }
+  .c.system { background: rgba(154, 92, 255, .14); border-left: 3px solid var(--tw); }
+  .amt { display: inline-block; background: var(--warn); color: #2a1c00; font-weight: 700; border-radius: 4px;
+    padding: 0 5px; margin-right: 6px; font-size: .9em; }
+  .tm { color: #6d737d; font-size: 10px; margin-left: 4px; }
+  #newBtn { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: none;
+    background: var(--green); color: #10210a; border: none; font-weight: 700; border-radius: 20px; padding: 5px 14px; }
+  #empty { color: var(--sub); text-align: center; margin-top: 30px; font-size: 12px; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div id="top">
+  <button id="mainBtn">配信開始（横・縦・Twitch・X）</button>
+  <div id="lamps">
+    <div class="lamp" id="lampMain" title="クリックで横だけ開始/停止">
+      <div class="row"><span class="dot"></span><span class="name">横 YouTube</span></div>
+      <div class="st">未接続</div>
+    </div>
+    <div class="lamp" id="lampVert" title="クリックで縦だけ開始/停止">
+      <div class="row"><span class="dot"></span><span class="name">縦 YouTube</span></div>
+      <div class="st">未接続</div>
+    </div>
+    <div class="lamp" id="lampTw" title="クリックでTwitchだけ開始/停止">
+      <div class="row"><span class="dot"></span><span class="name">Twitch</span></div>
+      <div class="st">未接続</div>
+    </div>
+    <div class="lamp" id="lampX" title="クリックでXだけ開始/停止">
+      <div class="row"><span class="dot"></span><span class="name">X</span></div>
+      <div class="st">未接続</div>
+    </div>
+  </div>
+  <div id="xBar"><span class="grow">Xは Live Studio で「Go Live」を押すと公開されます</span><button id="openXStudio">Live Studioを開く</button></div>
+  <div id="msg"></div>
+  <div id="settingsBar">
+    <button id="settingsBtn">⚙ 設定・ストリームキー</button>
+    <span class="grow" id="chatState"></span>
+    <button id="fsDown" title="文字を小さく">A-</button>
+    <button id="fsUp" title="文字を大きく">A+</button>
+  </div>
+</div>
+
+<div id="settings">
+  <fieldset>
+    <legend>ストリームキー</legend>
+    <div class="f">
+      <label>横（YouTube・OBS本体の配信）</label>
+      <div class="inrow">
+        <input type="password" id="keyMain" placeholder="新しいキーを入れて保存" autocomplete="off">
+        <button data-show="keyMain">表示</button>
+        <button id="saveMain">保存</button>
+      </div>
+      <div class="now" id="nowMain">-</div>
+    </div>
+    <div class="f">
+      <label>縦（YouTube・Aitum Vertical）</label>
+      <div class="inrow">
+        <input type="password" id="keyVert" placeholder="新しいキーを入れて保存" autocomplete="off">
+        <button data-show="keyVert">表示</button>
+        <button id="saveVert">保存</button>
+      </div>
+      <div class="now" id="nowVert">今のキーは読み出せないので、変えるときだけ入力してください</div>
+    </div>
+    <div class="f">
+      <label>Twitch</label>
+      <div class="inrow">
+        <input type="password" id="keyTw" placeholder="新しいキーを入れて保存" autocomplete="off">
+        <button data-show="keyTw">表示</button>
+        <button id="saveTw">保存</button>
+      </div>
+      <div class="now" id="nowTw">-</div>
+    </div>
+    <div class="f">
+      <label>X（Live Studio の RTMPS URL）</label>
+      <div class="inrow">
+        <input id="urlX" placeholder="rtmps://…（ソースを作ると出ます）" autocomplete="off">
+        <button id="saveUrlX">保存</button>
+      </div>
+      <div class="now" id="nowUrlX">-</div>
+    </div>
+    <div class="f">
+      <label>X（ストリームキー）</label>
+      <div class="inrow">
+        <input type="password" id="keyX" placeholder="新しいキーを入れて保存" autocomplete="off">
+        <button data-show="keyX">表示</button>
+        <button id="saveX">保存</button>
+      </div>
+      <div class="now" id="nowX">-</div>
+    </div>
+    <div class="note">配信中に変えたキーは、次に配信を開始したときから使われます。<br>Xは横の配信と同じ映像をそのまま送ります（エンコードは増えません）。公開するには毎回 Live Studio で「Go Live」を押してください。</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>コメント</legend>
+    <div class="f">
+      <label>YouTubeチャンネル（@から）</label>
+      <input id="cfgHandle" placeholder="@your_channel">
+    </div>
+    <div class="f">
+      <label>YouTubeの配信URL（空なら自動で探します）</label>
+      <input id="cfgVideo" placeholder="自動">
+    </div>
+    <div class="f">
+      <label>Twitchのチャンネル名（URLの twitch.tv/ の後ろ）</label>
+      <input id="cfgTwitch" placeholder="例: your_channel">
+    </div>
+    <div class="f"><button id="saveCfg">コメント設定を保存</button></div>
+  </fieldset>
+
+  <details class="adv">
+    <summary>上級者向け: X API でXのコメントを受け取る（X API の従量課金プランが必要）</summary>
+  <fieldset>
+    <legend>Xのコメント（X API）</legend>
+    <div class="f">
+      <label>Bearer Token（開発者ポータルの「Keys and tokens」）</label>
+      <div class="inrow">
+        <input type="password" id="xBearer" placeholder="変えるときだけ入力" autocomplete="off">
+        <button data-show="xBearer">表示</button>
+      </div>
+      <div class="now" id="nowXBearer">-</div>
+    </div>
+    <div class="f">
+      <label>OAuth 2.0 Client ID</label>
+      <input id="xClientId" placeholder="変えるときだけ入力" autocomplete="off">
+      <div class="now" id="nowXClient">-</div>
+    </div>
+    <div class="f">
+      <label>OAuth 2.0 Client Secret（アプリの種類が Web App のときだけ）</label>
+      <div class="inrow">
+        <input type="password" id="xClientSecret" placeholder="無ければ空のまま" autocomplete="off">
+        <button data-show="xClientSecret">表示</button>
+      </div>
+      <div class="now" id="nowXSecret">-</div>
+    </div>
+    <div class="f inrow">
+      <button id="saveXSecrets">保存</button>
+      <button id="xLogin">Xと連携（ブラウザでログイン）</button>
+      <button id="xUnlink">連携解除</button>
+    </div>
+    <div class="note" id="xLinkState">-</div>
+    <div class="note">開発者アプリの「Callback URI」には <span id="xRedirect">http://127.0.0.1:18765/x/callback</span> を登録してください。
+      受け取るのは自分の配信のコメントと削除通知だけです。キーやトークンはこのPCの kiwi_hub_secrets.json に保存し、コメント欄には出しません。</div>
+  </fieldset>
+  </details>
+  <div class="note">Xのコメントは、ふつうは付属のChrome拡張（kiwi_x_chat）で Live Studio から読み取ります（無料・キー不要）。</div>
+
+  <fieldset>
+    <legend>OBSとの接続（WebSocket）</legend>
+    <div class="f">
+      <label>ポート</label>
+      <input id="obsPort" placeholder="4455">
+    </div>
+    <div class="f">
+      <label>パスワード（ツール → WebSocketサーバー設定 → 接続情報を表示）</label>
+      <div class="inrow">
+        <input type="password" id="obsPass" autocomplete="off">
+        <button data-show="obsPass">表示</button>
+      </div>
+    </div>
+    <div class="f"><button id="saveObs">接続する</button></div>
+  </fieldset>
+</div>
+
+<div id="chatWrap">
+  <div id="chat"><div id="empty">コメントはここに流れます<br>（YouTube・Twitch・Xのコメントが混ざって入ります）</div></div>
+  <button id="newBtn">▼ 新しいコメント</button>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("kiwihub." + k); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("kiwihub." + k, v); } catch {} },
+};
+const VERT = { width: 1080, height: 1920 };
+const AITUM = "aitum-vertical-canvas";
+
+function say(text, ms = 6000) {
+  $("msg").textContent = text;
+  clearTimeout(say.t);
+  if (text) say.t = setTimeout(() => { $("msg").textContent = ""; }, ms);
+}
+
+// ---------------- OBS WebSocket (v5) ----------------
+const obs = {
+  ws: null, ready: false, pending: new Map(), seq: 0, onEvent: null, onReady: null, retry: null,
+
+  async connect() {
+    clearTimeout(this.retry);
+    if (this.ws) { try { this.ws.onclose = null; this.ws.close(); } catch {} }
+    this.ready = false;
+    const port = store.get("obsPort", "4455") || "4455";
+    let ws;
+    try { ws = new WebSocket("ws://127.0.0.1:" + port); } catch (e) { this.scheduleRetry(); return; }
+    this.ws = ws;
+    ws.onmessage = async (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.op === 0) {
+        const d = { rpcVersion: 1, eventSubscriptions: 64 /* Outputs */ };
+        if (m.d.authentication) {
+          const pass = store.get("obsPass", "");
+          if (!pass) { say("OBSのWebSocketのパスワードを設定に入れてください", 15000); openSettings(true); }
+          const secret = await sha256b64(pass + m.d.authentication.salt);
+          d.authentication = await sha256b64(secret + m.d.authentication.challenge);
+        }
+        ws.send(JSON.stringify({ op: 1, d }));
+      } else if (m.op === 2) {
+        this.ready = true;
+        this.onReady && this.onReady();
+      } else if (m.op === 5) {
+        this.onEvent && this.onEvent(m.d.eventType, m.d.eventData || {});
+      } else if (m.op === 7) {
+        const p = this.pending.get(m.d.requestId);
+        if (p) {
+          this.pending.delete(m.d.requestId);
+          if (m.d.requestStatus.result) p.resolve(m.d.responseData || {});
+          else p.reject(new Error(m.d.requestStatus.comment || ("code " + m.d.requestStatus.code)));
+        }
+      }
+    };
+    ws.onclose = (ev) => {
+      this.ready = false;
+      for (const p of this.pending.values()) p.reject(new Error("OBSとの接続が切れました"));
+      this.pending.clear();
+      if (ev.code === 4009) say("OBSのWebSocketのパスワードが違います（設定を確認）", 15000);
+      updateLamps();
+      this.scheduleRetry();
+    };
+  },
+  scheduleRetry() { clearTimeout(this.retry); this.retry = setTimeout(() => this.connect(), 4000); },
+  call(requestType, requestData) {
+    return new Promise((resolve, reject) => {
+      if (!this.ready) { reject(new Error("OBSに接続していません")); return; }
+      const requestId = "r" + (++this.seq);
+      this.pending.set(requestId, { resolve, reject });
+      this.ws.send(JSON.stringify({ op: 6, d: { requestType, requestId, requestData } }));
+      setTimeout(() => {
+        if (this.pending.has(requestId)) { this.pending.delete(requestId); reject(new Error("OBSの応答がありません")); }
+      }, 8000);
+    });
+  },
+  async vendor(requestType, data = {}) {
+    const r = await this.call("CallVendorRequest", { vendorName: AITUM, requestType, requestData: { ...VERT, ...data } });
+    return r.responseData || {};
+  },
+};
+
+async function sha256b64(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  let bin = ""; for (const b of new Uint8Array(buf)) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+// ---------------- 状態 ----------------
+const state = {
+  main: null,      // true/false/null(不明)
+  mainReconnect: false,
+  vert: null,
+  vertErr: "",
+  vertMissing: false, // Aitum Vertical が入っていない(縦は使わない)
+  tw: null,        // helperから: {script, active, reconnecting, has_key, key_tail, last_error, sync}
+  helper: false,
+};
+// Luaの状態ファイルの x_ 項目から X の状態を取り出す
+function xState() {
+  const t = state.tw;
+  if (!t) return null;
+  return { script: t.script, active: !!t.x_active, reconnecting: !!t.x_reconnecting, has_key: !!t.x_has_key,
+    key_tail: t.x_key_tail || "", has_server: !!t.x_has_server, server_host: t.x_server_host || "", last_error: t.x_last_error || "",
+    sync: !!t.x_sync, supported: "x_active" in t };
+}
+function xReady() { const x = xState(); return !!(x && x.supported && x.has_key && x.has_server); }
+
+async function refreshMain() {
+  try {
+    const r = await obs.call("GetStreamStatus");
+    state.main = !!r.outputActive;
+    state.mainReconnect = !!r.outputReconnecting;
+  } catch { state.main = null; }
+  updateLamps();
+}
+async function refreshVert() {
+  try {
+    const r = await obs.vendor("status");
+    if (r.success === false) { state.vert = null; state.vertErr = "縦キャンバスが見つかりません"; state.vertMissing = false; }
+    else { state.vert = !!r.streaming; state.vertErr = ""; state.vertMissing = false; }
+  } catch (e) { state.vert = null; state.vertErr = "未使用（Aitum Verticalなし）"; state.vertMissing = true; }
+  updateLamps();
+}
+async function refreshMainKey() {
+  try {
+    const r = await obs.call("GetStreamServiceSettings");
+    const key = (r.streamServiceSettings || {}).key || "";
+    $("nowMain").textContent = key ? "設定済み（末尾 " + key.slice(-4) + "）" : "未設定";
+  } catch { $("nowMain").textContent = "OBSに接続していません"; }
+}
+
+function setLamp(id, cls, text) {
+  const el = $(id);
+  if (el.dataset.armed === "1") return; // 「もう一度押す」の確認中は表示を変えない
+  el.classList.remove("on", "wait", "err", "unused");
+  if (cls) el.classList.add(cls);
+  el.querySelector(".st").textContent = text;
+}
+
+function anyLive() { const x = xState(); return state.main === true || state.vert === true || (state.tw && state.tw.active) || !!(x && x.active); }
+
+function updateLamps() {
+  if (!obs.ready) {
+    setLamp("lampMain", "err", "OBS未接続");
+    setLamp("lampVert", "err", "OBS未接続");
+  } else {
+    if (state.main === true) setLamp("lampMain", state.mainReconnect ? "err" : "on", state.mainReconnect ? "再接続中" : "配信中");
+    else if (state.main === false) setLamp("lampMain", "", "停止中");
+    else setLamp("lampMain", "err", "状態不明");
+    if (state.vert === true) setLamp("lampVert", "on", "配信中");
+    else if (state.vert === false) setLamp("lampVert", "", "停止中");
+    else if (state.vertMissing) setLamp("lampVert", "unused", state.vertErr);
+    else setLamp("lampVert", "err", state.vertErr || "状態不明");
+  }
+  const t = state.tw;
+  if (!state.helper) setLamp("lampTw", "err", "補助プログラム停止");
+  else if (!t || !t.script) setLamp("lampTw", "err", "スクリプト未読込");
+  else if (t.active && t.reconnecting) setLamp("lampTw", "err", "再接続中");
+  else if (t.active) setLamp("lampTw", "on", "配信中");
+  else if (!t.has_key) setLamp("lampTw", "unused", "未使用（キー未設定）");
+  else if (t.last_error) setLamp("lampTw", "err", "停止: " + t.last_error);
+  else setLamp("lampTw", "", "停止中");
+
+  if (t && t.script) $("nowTw").textContent = t.has_key ? "設定済み（末尾 " + (t.key_tail || "????") + "）" : "未設定";
+
+  const x = xState();
+  if (!state.helper) setLamp("lampX", "err", "補助プログラム停止");
+  else if (!x || !x.script) setLamp("lampX", "err", "スクリプト未読込");
+  else if (!x.supported) setLamp("lampX", "err", "スクリプトが古い");
+  else if (x.active && x.reconnecting) setLamp("lampX", "err", "再接続中");
+  else if (x.active) setLamp("lampX", "on", "送信中");
+  else if (!x.has_server) setLamp("lampX", "unused", "未使用（URL未設定）");
+  else if (!x.has_key) setLamp("lampX", "unused", "未使用（キー未設定）");
+  else if (x.last_error) setLamp("lampX", "err", "停止: " + x.last_error);
+  else setLamp("lampX", "", "停止中");
+  $("xBar").classList.toggle("show", !!(x && x.active));
+  if (x && x.script && x.supported) {
+    $("nowX").textContent = x.has_key ? "設定済み（末尾 " + (x.key_tail || "????") + "）" : "未設定";
+    $("nowUrlX").textContent = x.has_server ? "設定済み（" + x.server_host + "）" : "未設定";
+  }
+
+  const btn = $("mainBtn");
+  if (!btn.classList.contains("confirm")) {
+    if (anyLive()) { btn.classList.add("live"); btn.textContent = "配信終了（横・縦・Twitch・X）"; }
+    else { btn.classList.remove("live"); btn.textContent = "配信開始（横・縦・Twitch・X）"; }
+  }
+}
+
+// ---------------- 開始・停止 ----------------
+let busy = false;
+
+async function startAll() {
+  busy = true;
+  say("配信を開始しています…", 4000);
+  const errs = [];
+  // YouTubeの縦横は同時に始める必要があるので、続けて送る
+  const jobs = [];
+  if (state.main !== true) jobs.push(obs.call("StartStream").catch((e) => errs.push("横: " + e.message)));
+  if (state.vert !== true && !state.vertMissing) jobs.push(obs.vendor("start_streaming").then((r) => { if (r.success === false) errs.push("縦: 開始できません"); }).catch((e) => errs.push("縦: " + e.message)));
+  await Promise.all(jobs);
+  // Twitchはスクリプトが横の開始に合わせて始める。合わせない設定や横が先に動いていた場合のために念のため送る
+  setTimeout(() => { if (state.tw && state.tw.has_key && !state.tw.active) twitchCmd("start").catch(() => {}); }, 2500);
+  // Xも同じ(URLとキーがあるときだけ)。横のエンコーダを使うので横より後に
+  setTimeout(() => { const x = xState(); if (xReady() && !x.active) twitchCmd("xStart").catch(() => {}); }, 3000);
+  setTimeout(() => { refreshMain(); refreshVert(); }, 1500);
+  setTimeout(() => { refreshMain(); refreshVert(); }, 5000);
+  busy = false;
+  if (errs.length) say("開始できなかったもの: " + errs.join(" / "), 15000);
+}
+
+async function stopAll() {
+  busy = true;
+  say("配信を終了しています…", 4000);
+  const errs = [];
+  const jobs = [];
+  if (state.main !== false) jobs.push(obs.call("StopStream").catch((e) => errs.push("横: " + e.message)));
+  if (state.vert !== false && !state.vertMissing) jobs.push(obs.vendor("stop_streaming").catch((e) => errs.push("縦: " + e.message)));
+  jobs.push(twitchCmd("stop").catch((e) => errs.push("Twitch: " + e.message)));
+  if (xState() && xState().supported) jobs.push(twitchCmd("xStop").catch((e) => errs.push("X: " + e.message)));
+  await Promise.all(jobs);
+  setTimeout(() => { refreshMain(); refreshVert(); }, 1500);
+  setTimeout(() => { refreshMain(); refreshVert(); }, 5000);
+  busy = false;
+  if (errs.length) say("終了できなかったもの: " + errs.join(" / "), 15000);
+}
+
+// 押し間違い防止: もう一度押したら実行
+function twoStep(el, label, fn) {
+  if (el.dataset.armed === "1") {
+    el.dataset.armed = "";
+    el.classList.remove("confirm");
+    clearTimeout(el._t);
+    fn();
+    return;
+  }
+  el.dataset.armed = "1";
+  el.classList.add("confirm");
+  const old = el.textContent;
+  el.textContent = label;
+  el._t = setTimeout(() => { el.dataset.armed = ""; el.classList.remove("confirm"); el.textContent = old; updateLamps(); }, 3000);
+}
+
+$("mainBtn").onclick = () => {
+  if (busy) return;
+  if (!obs.ready) { say("OBSに接続していません。設定のWebSocketを確認してください"); openSettings(true); return; }
+  if (anyLive()) twoStep($("mainBtn"), "もう一度押すと全部終了します", stopAll);
+  else twoStep($("mainBtn"), "もう一度押すと全部開始します", startAll);
+};
+
+$("lampMain").onclick = () => {
+  if (!obs.ready) return;
+  const on = state.main === true;
+  twoStepLamp("lampMain", on ? "もう一度で横を停止" : "もう一度で横を開始", () =>
+    obs.call(on ? "StopStream" : "StartStream").catch((e) => say("横: " + e.message)).finally(() => setTimeout(refreshMain, 1500)));
+};
+$("lampVert").onclick = () => {
+  if (!obs.ready || state.vertMissing) return;
+  const on = state.vert === true;
+  twoStepLamp("lampVert", on ? "もう一度で縦を停止" : "もう一度で縦を開始", () =>
+    obs.vendor(on ? "stop_streaming" : "start_streaming").catch((e) => say("縦: " + e.message)).finally(() => setTimeout(refreshVert, 1500)));
+};
+$("lampTw").onclick = () => {
+  const on = !!(state.tw && state.tw.active);
+  twoStepLamp("lampTw", on ? "もう一度でTwitchを停止" : "もう一度でTwitchを開始", () =>
+    twitchCmd(on ? "stop" : "start").catch((e) => say("Twitch: " + e.message)));
+};
+$("lampX").onclick = () => {
+  const x = xState();
+  const on = !!(x && x.active);
+  if (!on && !xReady()) { say("XのURLとキーを設定に入れてください"); openSettings(true); return; }
+  twoStepLamp("lampX", on ? "もう一度でXを停止" : "もう一度でXを開始", () =>
+    twitchCmd(on ? "xStop" : "xStart").catch((e) => say("X: " + e.message)));
+};
+$("openXStudio").onclick = () => helperPost("/api/open", { target: "xLiveStudio" }).catch((e) => say("開けません: " + e.message));
+function twoStepLamp(id, label, fn) {
+  const el = $(id);
+  if (el.dataset.armed === "1") { el.dataset.armed = ""; el.classList.remove("wait"); clearTimeout(el._t); fn(); updateLamps(); return; }
+  el.dataset.armed = "1";
+  el.classList.remove("on", "err"); el.classList.add("wait");
+  el.querySelector(".st").textContent = label;
+  el._t = setTimeout(() => { el.dataset.armed = ""; updateLamps(); }, 3000);
+}
+
+// ---------------- 補助プログラム ----------------
+async function helperPost(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Kiwi-Hub": "1" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.text()) || ("HTTP " + r.status));
+  return r.json();
+}
+function twitchCmd(action, key) { return helperPost("/api/twitch", { action, key }); }
+
+// ---------------- ストリームキー保存 ----------------
+$("saveMain").onclick = async () => {
+  const key = $("keyMain").value.trim();
+  if (!key) { say("横のキーが空です"); return; }
+  try {
+    const cur = await obs.call("GetStreamServiceSettings");
+    const settings = { ...(cur.streamServiceSettings || {}), key };
+    await obs.call("SetStreamServiceSettings", { streamServiceType: cur.streamServiceType, streamServiceSettings: settings });
+    $("keyMain").value = "";
+    say("横のキーを保存しました" + (state.main ? "（次の配信から）" : ""));
+    refreshMainKey();
+  } catch (e) { say("横のキーを保存できません: " + e.message, 12000); }
+};
+$("saveVert").onclick = async () => {
+  const key = $("keyVert").value.trim();
+  if (!key) { say("縦のキーが空です"); return; }
+  try {
+    const r = await obs.vendor("update_stream_key", { stream_key: key, index: 0 });
+    if (r.success === false) throw new Error(r.error || "縦キャンバスが見つかりません");
+    $("keyVert").value = "";
+    $("nowVert").textContent = "保存しました（末尾 " + key.slice(-4) + "）";
+    say("縦のキーを保存しました" + (state.vert ? "（次の配信から）" : ""));
+  } catch (e) { say("縦のキーを保存できません: " + e.message, 12000); }
+};
+$("saveTw").onclick = async () => {
+  const key = $("keyTw").value.trim();
+  if (!key) { say("Twitchのキーが空です"); return; }
+  try {
+    await twitchCmd("setKey", key);
+    $("keyTw").value = "";
+    say("Twitchのキーを保存しました" + (state.tw && state.tw.active ? "（次の配信から）" : ""));
+  } catch (e) { say("Twitchのキーを保存できません: " + e.message, 12000); }
+};
+$("saveX").onclick = async () => {
+  const key = $("keyX").value.trim();
+  if (!key) { say("Xのキーが空です"); return; }
+  try {
+    await twitchCmd("xSetKey", key);
+    $("keyX").value = "";
+    say("Xのキーを保存しました" + (xState() && xState().active ? "（次の配信から）" : ""));
+  } catch (e) { say("Xのキーを保存できません: " + e.message, 12000); }
+};
+$("saveUrlX").onclick = async () => {
+  const url = $("urlX").value.trim();
+  if (!url) { say("XのURLが空です"); return; }
+  try {
+    await twitchCmd("xSetServer", url);
+    $("urlX").value = "";
+    say("XのURLを保存しました" + (xState() && xState().active ? "（次の配信から）" : ""));
+  } catch (e) { say("XのURLを保存できません: " + e.message, 12000); }
+};
+document.querySelectorAll("[data-show]").forEach((b) => {
+  b.onclick = () => { const i = $(b.dataset.show); i.type = i.type === "password" ? "text" : "password"; b.textContent = i.type === "password" ? "表示" : "隠す"; };
+});
+
+// ---------------- 設定 ----------------
+function openSettings(force) {
+  const s = $("settings");
+  if (force === true) s.classList.add("open"); else s.classList.toggle("open");
+}
+$("settingsBtn").onclick = () => openSettings();
+
+$("obsPort").value = store.get("obsPort", "4455");
+$("obsPass").value = store.get("obsPass", "");
+$("saveObs").onclick = () => {
+  store.set("obsPort", $("obsPort").value.trim() || "4455");
+  store.set("obsPass", $("obsPass").value);
+  say("OBSに接続しています…", 3000);
+  obs.connect();
+};
+
+async function loadCfg() {
+  try {
+    const r = await fetch("/api/config", { headers: { "X-Kiwi-Hub": "1" } });
+    const c = await r.json();
+    $("cfgHandle").value = c.youtube_handle || "";
+    $("cfgVideo").value = c.youtube_video_id || "";
+    $("cfgTwitch").value = c.twitch_channel || "";
+    if (!c.twitch_channel) say("Twitchのコメントを出すには、設定でTwitchのチャンネル名を入れてください", 10000);
+  } catch {}
+}
+$("saveCfg").onclick = async () => {
+  try {
+    await helperPost("/api/config", {
+      youtube_handle: $("cfgHandle").value, youtube_video_id: $("cfgVideo").value, twitch_channel: $("cfgTwitch").value,
+    });
+    say("コメント設定を保存しました");
+    loadCfg();
+  } catch (e) { say("保存できません: " + e.message); }
+};
+
+// ---------------- Xのコメント(X API) ----------------
+$("saveXSecrets").onclick = async () => {
+  const body = { bearer: $("xBearer").value.trim(), client_id: $("xClientId").value.trim(), client_secret: $("xClientSecret").value.trim() };
+  if (!body.bearer && !body.client_id && !body.client_secret) { say("変える項目を入れてください"); return; }
+  try {
+    const l = await helperPost("/api/x/secrets", body);
+    $("xBearer").value = ""; $("xClientId").value = ""; $("xClientSecret").value = "";
+    showXLink(l);
+    say("Xの設定を保存しました" + (l.linked ? "" : "。次に「Xと連携」を押してください"), 8000);
+  } catch (e) { say("保存できません: " + e.message, 12000); }
+};
+$("xLogin").onclick = async () => {
+  try { await helperPost("/api/x/login", {}); say("ブラウザでXにログインして、アプリを許可してください", 15000); }
+  catch (e) { say("連携を始められません: " + e.message, 12000); }
+};
+$("xUnlink").onclick = async () => {
+  if ($("xUnlink").dataset.armed !== "1") {
+    $("xUnlink").dataset.armed = "1"; $("xUnlink").textContent = "もう一度押すと解除";
+    setTimeout(() => { $("xUnlink").dataset.armed = ""; $("xUnlink").textContent = "連携解除"; }, 3000);
+    return;
+  }
+  $("xUnlink").dataset.armed = ""; $("xUnlink").textContent = "連携解除";
+  try { const l = await helperPost("/api/x/secrets", { unlink: true }); showXLink(l); say("Xとの連携を解除しました（このPCのトークンを消しました）"); }
+  catch (e) { say("解除できません: " + e.message); }
+};
+
+// 文字サイズ
+let fs = parseInt(store.get("fs", "14"), 10) || 14;
+function applyFs() { document.documentElement.style.setProperty("--fs", fs + "px"); store.set("fs", String(fs)); }
+$("fsUp").onclick = () => { fs = Math.min(28, fs + 1); applyFs(); };
+$("fsDown").onclick = () => { fs = Math.max(10, fs - 1); applyFs(); };
+applyFs();
+
+// ---------------- コメント ----------------
+const chat = $("chat");
+const MAX = 400;
+let stick = true;
+chat.addEventListener("scroll", () => {
+  stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+  if (stick) $("newBtn").style.display = "none";
+});
+$("newBtn").onclick = () => { chat.scrollTop = chat.scrollHeight; stick = true; $("newBtn").style.display = "none"; };
+
+const IMG_OK = /^https:\/\/([a-z0-9-]+\.)*(ggpht\.com|googleusercontent\.com|ytimg\.com|jtvnw\.net|youtube\.com|twimg\.com)\//i;
+const BADGE_TEXT = { owner: "配信者", moderator: "モデ", member: "メン", vip: "VIP" };
+const FALLBACK_COLORS = ["#ff7f50", "#1e90ff", "#2e8b57", "#daa520", "#d2691e", "#5f9ea0", "#ff69b4", "#8a2be2", "#00ff7f", "#b22222"];
+function nameColor(m) {
+  if (m.src === "tw" && m.color) return m.color;
+  if (m.src === "tw") { let h = 0; for (const ch of m.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return FALLBACK_COLORS[h % FALLBACK_COLORS.length]; }
+  return m.badges && m.badges.includes("owner") ? "#f2c94c" : m.badges && m.badges.includes("moderator") ? "#8fb0ff" : m.badges && m.badges.includes("member") ? "#5fd38d" : "#c9ccd2";
+}
+function fmtTime(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+function addChat(m) {
+  const empty = $("empty"); if (empty) empty.remove();
+  const row = document.createElement("div");
+  row.className = "c " + (m.kind || "chat");
+  const src = document.createElement("span");
+  src.className = "src " + m.src; src.textContent = m.src === "yt" ? "YT" : m.src === "x" ? "X" : "TW";
+  row.dataset.key = m.src + ":" + m.id;
+  row.appendChild(src);
+  if (m.photo && IMG_OK.test(m.photo)) {
+    const av = document.createElement("img"); av.className = "av"; av.src = m.photo; av.loading = "lazy"; av.referrerPolicy = "no-referrer";
+    av.onerror = () => av.remove();
+    row.appendChild(av);
+  }
+  const body = document.createElement("div"); body.className = "body";
+  const nm = document.createElement("span"); nm.className = "nm"; nm.style.color = nameColor(m); nm.textContent = m.name || "(名前なし)";
+  for (const b of m.badges || []) {
+    if (!BADGE_TEXT[b]) continue;
+    const bd = document.createElement("span"); bd.className = "bdg " + b; bd.textContent = BADGE_TEXT[b]; body.appendChild(bd);
+  }
+  body.appendChild(nm);
+  if (m.paid) { const a = document.createElement("span"); a.className = "amt"; a.textContent = m.paid; body.appendChild(a); }
+  const tx = document.createElement("span"); tx.className = "tx";
+  for (const p of m.parts || []) {
+    if (p.t === "img" && IMG_OK.test(p.v)) {
+      const im = document.createElement("img"); im.src = p.v; im.alt = p.alt || ""; im.title = p.alt || ""; im.referrerPolicy = "no-referrer";
+      im.onerror = () => { im.replaceWith(document.createTextNode(p.alt || "")); };
+      tx.appendChild(im);
+    } else {
+      tx.appendChild(document.createTextNode(p.t === "img" ? (p.alt || "") : p.v));
+    }
+  }
+  body.appendChild(tx);
+  const tm = document.createElement("span"); tm.className = "tm"; tm.textContent = fmtTime(m.ts || Date.now());
+  body.appendChild(tm);
+  row.appendChild(body);
+  chat.appendChild(row);
+  while (chat.children.length > MAX) chat.firstChild.remove();
+  if (stick) chat.scrollTop = chat.scrollHeight; else $("newBtn").style.display = "block";
+}
+
+const SRC_TEXT = { off: "未設定", searching: "配信待ち", connecting: "接続中", live: "受信中", error: "エラー" };
+function chatStateText(yt, tw, x) {
+  const a = "YT:" + (yt ? (SRC_TEXT[yt.state] || yt.state) : "-");
+  const b = "TW:" + (tw ? (SRC_TEXT[tw.state] || tw.state) : "-");
+  const c = "X:" + (x && x.state ? (SRC_TEXT[x.state] || x.state) : "-");
+  $("chatState").textContent = a + " / " + b + " / " + c;
+  $("chatState").title = (yt ? "YouTube: " + (yt.detail || "") + " " + (yt.target || "") : "") + "\n" + (tw ? "Twitch: " + (tw.detail || "") + " " + (tw.target || "") : "") +
+    "\n" + (x ? "X: " + (x.detail || "") + " " + (x.target || "") : "");
+}
+function removeChat(m) {
+  const key = m.src + ":" + m.id;
+  for (const el of chat.querySelectorAll(".c")) if (el.dataset.key === key) el.remove();
+}
+function showXLink(l, x) {
+  if (!l) return;
+  $("nowXBearer").textContent = l.has_bearer ? "設定済み" : "未設定";
+  $("nowXClient").textContent = l.has_client_id ? "設定済み" : "未設定";
+  $("nowXSecret").textContent = l.has_secret ? "設定済み" : "なし";
+  if (l.redirect_uri) $("xRedirect").textContent = l.redirect_uri;
+  let t = l.linked ? "連携中: @" + (l.username || "?") : "未連携";
+  if (x && x.detail) t += "（" + x.detail + "）";
+  $("xLinkState").textContent = t;
+}
+
+let es = null;
+function connectEvents() {
+  if (es) es.close();
+  es = new EventSource("/events");
+  es.onopen = () => { state.helper = true; updateLamps(); };
+  es.onmessage = (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.type === "chat") addChat(m);
+    else if (m.type === "remove") removeChat(m);
+    else if (m.type === "status") {
+      state.helper = true;
+      state.tw = m.twitch_out || null;
+      chatStateText(m.yt, m.tw, m.x);
+      showXLink(m.x_link, m.x);
+      updateLamps();
+    }
+  };
+  es.onerror = () => { state.helper = false; updateLamps(); $("chatState").textContent = "補助プログラムに接続できません"; };
+}
+
+// ---------------- 起動 ----------------
+obs.onReady = () => { say("OBSに接続しました", 2500); refreshMain(); refreshVert(); refreshMainKey(); };
+obs.onEvent = (type, d) => {
+  if (type === "StreamStateChanged") { state.main = !!d.outputActive; updateLamps(); setTimeout(refreshMain, 800); }
+};
+setInterval(() => { if (obs.ready) refreshVert(); }, 3000);
+setInterval(() => { if (obs.ready) refreshMain(); }, 10000);
+
+updateLamps();
+loadCfg();
+connectEvents();
+obs.connect();
+</script>
+</body>
+</html>
