@@ -121,11 +121,13 @@ class Site:
             share_image, share_alt = '/assets/screenshots/apex-rank-overlay.png', 'Apexランク表示オーバーレイ'
         elif path == '/stream-hub/':
             share_image, share_alt = '/assets/screenshots/kiwi-stream-hub.png', 'きうい配信まとめパネル'
+        elif path == '/kiwi-vc/':
+            share_image, share_alt = '/assets/screenshots/kiwi-vc.png', 'Kiwi-VC'
         share_width, share_height = image_size(share_image)
 
         if path in (MODS_ROUTE, COMPASS_ROUTE, HELPER_ROUTE):
             area = 'minecraft'
-        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/', '/stream-hub/'):
+        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/', '/stream-hub/', '/kiwi-vc/'):
             area = 'streaming'
         elif path.startswith('/stream-trophy/'):
             area = 'viewers'
@@ -287,7 +289,7 @@ class Site:
 <section id="live-tools" class="streaming-section" aria-labelledby="live-title"><div class="section-heading"><div><h2 id="live-title">配信の画面と、参加のお楽しみ</h2><p>設定ページや必要な準備は、それぞれの詳細ページから確認できます。</p></div></div><div class="streaming-grid">{cards}</div></section>
 <section id="recording-tools" class="streaming-section" aria-labelledby="recording-title"><div class="section-heading"><div><h2 id="recording-title">配信のあと、録画を使いやすく</h2><p>Windows 11 x64向けのソフトです。録画や音声の整理にも使えます。</p></div></div><div class="tool-grid">{editing}</div><p><a href="/#software">Windowsソフトをすべて見る</a></p></section>
 <aside id="viewer-guide" class="viewer-callout" aria-labelledby="viewer-title"><div><p class="section-kicker">配信を見に来た方へ</p><h2 id="viewer-title">トロフィーへの参加はこちら</h2><p>視聴者用の拡張と参加方法は、専用ページにまとめています。</p></div><a class="button" href="/stream-trophy/">視聴者向けの参加案内</a></aside>'''
-        return self.page('配信者向けツール', 'YouTube・Twitch・Xへの同時配信パネル、OBSで使うApexランク表示、YouTubeの視聴者トロフィー、録画や音声の整理に使える無料ツール。導入方法と必要な準備をご案内します。', body, '/streaming/')
+        return self.page('配信者向けツール', 'YouTube・Twitch・Xへの同時配信パネル、リアルタイムAIボイスチェンジャー、OBSで使うApexランク表示、YouTubeの視聴者トロフィー、録画や音声の整理に使える無料ツール。導入方法と必要な準備をご案内します。', body, '/streaming/')
 
     def stream_trophy(self):
         from stream_trophy import content
@@ -303,6 +305,10 @@ class Site:
 
     def stream_hub(self):
         from stream_hub import DESCRIPTION, ROUTE, TITLE, content
+        return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE)
+
+    def kiwi_vc(self):
+        from kiwi_vc import DESCRIPTION, ROUTE, TITLE, content
         return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE)
 
     def kiwi_helper(self):

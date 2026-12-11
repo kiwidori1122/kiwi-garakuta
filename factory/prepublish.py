@@ -47,7 +47,7 @@ def main() -> None:
     tasks.extend((item["slug"], "upstreams", u["url"]) for item in catalog for u in item.get("upstreams", []))
     tasks.extend((item["slug"], "model_sources", m["url"]) for item in catalog for m in item.get("model_sources", []))
     settings = json.loads((ROOT / "site-settings.json").read_text(encoding="utf-8"))
-    for mod in ("kiwi_helper", "stock_compass", "stream_hub"):
+    for mod in ("kiwi_helper", "stock_compass", "stream_hub", "kiwi_vc"):
         mod_download = settings.get(mod, {}).get("download_url")
         if mod_download:
             slug = mod.replace("_", "-")
