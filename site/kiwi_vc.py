@@ -66,13 +66,19 @@ def content(settings):
     manual_link = f'<a class="button button-secondary" href="{_esc(manual)}">説明書を開く</a>' if manual else ''
     return f'''<nav class="crumb" aria-label="パンくず"><a href="/">ホーム</a><span>/</span><a href="/streaming/">配信者向け</a><span>/</span><span>Kiwi-VC</span></nav>
 <section class="guide-hero"><div class="eyebrow">配信者向け · 無料 · Windows · NVIDIA GPU</div><h1>好きな声で、しゃべる。<br>軽くて速いAIボイチェン。</h1><p class="lead">RVCの声モデル（.pth / .index）を、NVIDIAのTensorRTで動かすリアルタイムボイスチェンジャーです。<br>モデル変換器と、2台目のPCで声を受けるレシーバーもいっしょに入っています。</p><a class="button" href="{download}">ZIPをダウンロード（v{_esc(version)}・{size_label}）</a><p>Windows 10 / 11 x64 · NVIDIA GeForce GTX 16 / RTX 20〜50 シリーズ · 本体はずっと無料</p>{shot}</section>
-<nav class="page-nav" aria-label="ページの内容"><a href="#video">紹介動画</a><a href="#features">できること</a><a href="#requirements">動作環境</a><a href="#setup">入れ方</a><a href="#lan">2台のPCで使う</a><a href="#notes">注意点</a><a href="#faq">よくある質問</a></nav>
+<nav class="page-nav" aria-label="ページの内容"><a href="#video">紹介動画</a><a href="#whatsnew">v1.1.0の変更点</a><a href="#features">できること</a><a href="#requirements">動作環境</a><a href="#setup">入れ方</a><a href="#lan">2台のPCで使う</a><a href="#notes">注意点</a><a href="#faq">よくある質問</a></nav>
 <div class="guide-content">
 <section class="content-section" id="video"><h2>紹介動画</h2>{video}</section>
+<section class="content-section" id="whatsnew"><h2>v1.1.0の変更点</h2><ul class="feature-list">
+<li><strong>音質版エンジンに対応しました。</strong>過去1.5秒ぶんの声を見ながら変換するので、声のつながりが自然になります。40kHzのモデルは、変換するときに音質版エンジンも作ります。</li>
+<li>v1.0.0で変換したモデル（スロット）も、そのまま今まで通りの高速形式で使えます。音質版で使いたいときは、元の .pth をもう一度変換してください。</li>
+<li>初回起動のときにモデルを自動で読み込むようにしました。モデルがないときは案内を出します。</li>
+<li>プリセットを短い方に変えたとき、遅延が正しく短くならなかったのを直しました。起動時の紛らわしいエラー表示と、使っているエンジン名の表示も直しました。</li>
+</ul></section>
 <section class="content-section" id="features"><h2>できること</h2><ul class="feature-list">
 <li>マイクの声を、選んだ声モデルの声にリアルタイムで変換します。出力をVB-CABLEなどに向ければ、Discordや配信ソフトでそのまま使えます。</li>
-<li>RVCの .pth と .index を、付属の変換器でKiwi-VC用に変換して使います。ダブルクリックかドラッグ＆ドロップで、1モデル1分ほどです。</li>
-<li>プリセットは「低遅延」「標準」「高音質」の3つ。RTX 4060の「低遅延」で、遅延はだいたい120msくらいです（実測）。「標準」「高音質」にすると、そのぶん少し遅くなります。</li>
+<li>RVCの .pth と .index を、付属の変換器でKiwi-VC用に変換して使います。ダブルクリックかドラッグ＆ドロップで、1モデル数分です。40kHzのモデルは、高速形式と音質版の2つのエンジンを作ります。</li>
+<li>プリセットは「低遅延」「標準」「高音質」の3つ。音質版エンジンで、RTX 3060の「標準」はだいたい150msくらい、「低遅延」は約115ms、「高音質」は約190msです（実測）。高速形式は約10ms短くなります（アプリ表示の推定値で、オーディオ機器の遅延は含みません）。</li>
 <li>ふだんはシンプルな画面。右上の「🔧 詳細表示」で、A/Bテスト・耳でチューニング・遅延の内訳などが出ます。</li>
 <li>「AI自動チューニング」は、録音した自分の声をAIが採点しながら、合う設定を探します。</li>
 <li>変換した声をLANで別のPCに送れます。2台目のPC用のレシーバーには、BGM・効果音・咳ミュートも付いています。</li>
@@ -82,12 +88,12 @@ def content(settings):
 <li>NVIDIA GeForce GTX 16 / RTX 20・30・40・50 シリーズ（VRAM 6GB以上推奨）と、新しめのNVIDIAドライバー。<strong>AMD・IntelのGPUでは動きません。</strong></li>
 <li>仮想オーディオデバイス（VB-CABLEなど。各自で入れてください）</li>
 <li>初回セットアップのときに、インターネット接続と約20GBの空き容量（変換やエンジン作成に使うApplioを、公式の配布元から入れます）</li>
-<li>変換したモデル1つにつき約600MB</li>
-<li>動作を確認したGPU：GeForce RTX 4060 8GB</li>
+<li>変換したモデル1つにつき約700MB</li>
+<li>動作を確認したGPU：GeForce RTX 4060 8GB、GeForce RTX 3060 12GB</li>
 </ul></section>
 <section class="content-section" id="setup"><h2>入れ方（最初の1回）</h2><ol class="steps">
 <li><span><strong>ZIPを展開して置く</strong>日本語やスペースを含まない場所（例：<code>C:\\Kiwi-VC_v{_esc(version)}_win64</code>）にフォルダごと置きます。</span></li>
-<li><span><strong>セットアップ</strong><code>Kiwi-VC\\setup.bat</code> を実行します。Applioの導入とこのPC用のエンジン作成で、初回は10〜30分ほどかかります。止まったら、もう一度実行すると続きから再開します。</span></li>
+<li><span><strong>セットアップ</strong><code>Kiwi-VC\\setup.bat</code> を実行します。Applioの導入とこのPC用のエンジン作成で、初回は15〜40分ほどかかります。止まったら、もう一度実行すると続きから再開します。</span></li>
 <li><span><strong>声モデルを変換</strong><code>Kiwi-VC\\converter\\run_converter.bat</code> に .pth と .index をドラッグ＆ドロップします。<code>Kiwi-VC\\models</code> にスロットができます。</span></li>
 <li><span><strong>起動して選ぶ</strong><code>Kiwi-VC\\voice_changer\\run.bat</code> で起動し、左の「モデル選択」でスロットを選びます。</span></li>
 <li><span><strong>オーディオ開始</strong>入力マイクと出力（VB-CABLEなど）を選んで「オーディオ開始」。音が途切れるときは、プリセットを「標準」か「高音質」にしてください。</span></li>
@@ -107,6 +113,7 @@ def content(settings):
 <section class="content-section faq" id="faq"><h2>よくある質問</h2>
 <details><summary>AMDやIntelのGPUで使えますか？</summary><p>使えません。NVIDIAのTensorRTで動かしているため、NVIDIAのGPUが必要です。</p></details>
 <details><summary>変換した声を配信や動画で使っていいですか？</summary><p>利用規約の第2条を守る限り、商用・非商用を問わず使えます。クレジットは要りません（書いてもらえるとうれしいです）。</p></details>
+<details><summary>v1.0.0で変換したモデルは使えますか？</summary><p>使えます。<code>Kiwi-VC\\models</code> のスロットのフォルダを、新しい <code>Kiwi-VC\\models</code> にコピーしてください（高速形式で動きます）。音質版で使いたいときは、元の .pth をもう一度変換してください。</p></details>
 <details><summary>GPUやドライバーを替えたら動かなくなりました</summary><p><code>Kiwi-VC\\converter\\setup_engines.bat</code> で、このPC用のエンジンを作り直してください。</p></details>
 </section>
 <section class="content-section" id="contact"><h2>うまく動かないときは</h2><p>GPUの名前、行った操作、表示されたエラーを添えて、XのDMへどうぞ。画面を送るときは、個人名やファイルの場所が写っていないか確認してください。</p><a class="button button-secondary" href="{contact}" rel="noopener noreferrer">Xで @kiwi_dori を開く ↗</a>

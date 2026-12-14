@@ -29,10 +29,10 @@
     "source_url": "https://github.com/kiwidori1122/kiwi-garakuta/tree/main/apps/kiwi-stream-hub"
   },
   "kiwi_vc": {
-    "version": "1.0.0",
-    "download_url": "https://github.com/kiwidori1122/kiwi-garakuta/releases/download/kiwi-vc-v1.0.0/Kiwi-VC_v1.0.0_win64.zip",
-    "bytes": 990541296,
-    "sha256": "463dc6e84c4c1a36c23d7d98a4aca84a3fa23bf440cdb867673d4abdea0390df",
+    "version": "1.1.0",
+    "download_url": "https://github.com/kiwidori1122/kiwi-garakuta/releases/download/kiwi-vc-v1.1.0/Kiwi-VC_v1.1.0_win64.zip",
+    "bytes": 990569858,
+    "sha256": "24117dff7bb24837d2d66f3dca7da2b7aa9362c8969f2b73cbdf4ca0cc643291",
     "youtube_url": "https://youtu.be/AvsUOdynf2c",
     "manual_url": ""
   }
