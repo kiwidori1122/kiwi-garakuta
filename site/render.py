@@ -99,7 +99,7 @@ class Site:
     def size_label(self, slug):
         return f'約{self.downloads[slug]["bytes"] / 1_000_000:.1f} MB'
 
-    def page(self, title, description, body, path, *, catalog=False):
+    def page(self, title, description, body, path, *, catalog=False, head=''):
         from kiwi_helper import HERO_ALT, HERO_IMAGE, ROUTE as HELPER_ROUTE
         from minecraft_mods import COMPASS_ROUTE, ROUTE as MODS_ROUTE, SCREENSHOT, SCREENSHOT_ALT
 
@@ -123,10 +123,15 @@ class Site:
             share_image, share_alt = '/assets/screenshots/kiwi-stream-hub.png', 'きうい配信まとめパネル'
         elif path == '/kiwi-vc/':
             share_image, share_alt = '/assets/screenshots/kiwi-vc.png', 'Kiwi-VC'
+        elif path.startswith('/games/'):
+            from games import SCREENSHOT as GAME_SHOT, SCREENSHOT_ALT as GAME_ALT
+            share_image, share_alt = GAME_SHOT, GAME_ALT
         share_width, share_height = image_size(share_image)
 
         if path in (MODS_ROUTE, COMPASS_ROUTE, HELPER_ROUTE):
             area = 'minecraft'
+        elif path.startswith('/games/'):
+            area = 'games'
         elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/', '/stream-hub/', '/kiwi-vc/'):
             area = 'streaming'
         elif path.startswith('/stream-trophy/'):
@@ -138,6 +143,7 @@ class Site:
             ('minecraft', MODS_ROUTE, 'Minecraft MOD'),
             ('streaming', '/streaming/', '配信者向け'),
             ('viewers', '/stream-trophy/', '視聴者向け'),
+            ('games', '/games/kiwi-run/', 'ゲーム'),
         ]
         navigation = ''.join(f'<a href="{url}"' + (' aria-current="page"' if path == url else ' aria-current="location"' if key == area and path != '/' else '') + f'>{label}</a>' for key, url, label in nav_items)
         return f'''<!doctype html>
@@ -147,13 +153,13 @@ class Site:
 <meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="{esc(self.settings['site_name'])}">
 <meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{BASE}{esc(path)}">
 <meta property="og:image" content="{BASE}{esc(share_image)}"><meta property="og:image:width" content="{share_width}"><meta property="og:image:height" content="{share_height}"><meta property="og:image:alt" content="{esc(share_alt)}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{asset_url('design.css')}">{robots}{script}</head>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{asset_url('design.css')}">{robots}{script}{head}</head>
 <body><a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="きういのガラクタ置き場 ホーム"><img src="/assets/favicon.svg" width="36" height="36" alt=""><span>きういの<span class="brand-break">ガラクタ置き場</span></span></a>
 <nav class="main-nav" aria-label="メインメニュー">{navigation}<a href="/#about">きういについて</a></nav></div></header>
 <main id="main" class="wrap" tabindex="-1">{body}</main>
 <footer class="site-footer"><div class="wrap footer-grid"><div><a class="footer-brand" href="/">{esc(self.settings['site_name'])}</a><p>Windowsソフト、Minecraft MOD、配信を楽しむツールを公開しています。</p></div>
-<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
+<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/games/kiwi-run/">ゲーム「きうい走」</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
 <div>{self.socials()}<p><a href="{esc(self.settings['contact_url'])}" rel="noopener noreferrer">お問い合わせはXのDMへ ↗</a></p></div></div>
 <div class="wrap footer-bottom"><span>各ソフトのライセンスと出典は詳細ページに記載しています。</span><a href="#main">ページの先頭へ ↑</a></div></footer></body></html>'''
 
@@ -310,6 +316,11 @@ class Site:
     def kiwi_vc(self):
         from kiwi_vc import DESCRIPTION, ROUTE, TITLE, content
         return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE)
+
+    def kiwi_run(self):
+        from games import DESCRIPTION, ROUTE, TITLE, content
+        head = f'<link rel="stylesheet" href="{asset_url("games/kiwi-run/game.css")}"><script src="{asset_url("games/kiwi-run/game.js")}" defer></script>'
+        return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE, head=head)
 
     def kiwi_helper(self):
         from kiwi_helper import DESCRIPTION, ROUTE, TITLE, content
