@@ -423,50 +423,58 @@ function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 function drawRider() {
   ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(P.rot);
   const N = 16, bx = -32, run = P.ground && state === 'play';
-  const bob = run ? (Math.sin(P.crank * 2) > 0 ? -PX : 0) : 0, by = -100 + bob;
-  // 黄色い足：地上ではマンガの「ぐるぐる足」、空中ではちょこんとたたむ（足の長さは変えない）
-  ctx.lineCap = 'round';
+  const bob = run ? Math.round(Math.abs(Math.sin(P.crank * 1.5)) * -4) : 0, by = -100 + bob;
+  // 足: 走るとぐるぐる足（長さは一定のまま回る）、空中はちょこんと2本
+  const hx = 2, hy = by + 64 + 18, R = 15;
   if (run) {
-    const cx = bx + 32, cy = by + 82, a0 = P.crank * 1.6;
-    ctx.fillStyle = 'rgba(240,190,70,.35)'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(217,154,34,.75)'; ctx.lineWidth = 3;
-    for (let k = 0; k < 2; k++) { const a = a0 + k * Math.PI; ctx.beginPath(); ctx.arc(cx, cy, 15, a, a + 1.9); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(242,184,51,.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(hx, hy, R, 0, 7); ctx.stroke(); // ぐるぐるの残像
+    ctx.strokeStyle = 'rgba(242,184,51,.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(hx, hy, R - 6, -P.crank * 2, -P.crank * 2 + 4); ctx.stroke();
     for (let k = 0; k < 3; k++) {
-      const a = a0 + k * Math.PI * 2 / 3, fx = cx + Math.cos(a) * 13, fy = cy + Math.sin(a) * 13;
-      ctx.strokeStyle = k ? '#e7ae32' : '#c8901f'; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(fx, fy); ctx.stroke();
-      ctx.fillStyle = '#d99a22'; ctx.beginPath(); ctx.arc(fx, fy, 6, 0, 7); ctx.fill();
+      const a = -P.crank * 2 + k * Math.PI * 2 / 3, fx = hx + Math.cos(a) * R, fy = hy + Math.sin(a) * R;
+      ctx.strokeStyle = k ? '#d99a22' : '#e7ae32'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = k ? '#d99a22' : '#f2b833'; ctx.beginPath(); ctx.ellipse(fx, fy, 6, 4, a, 0, 7); ctx.fill();
     }
-    ctx.fillStyle = '#e7ae32'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c8901f'; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, 7); ctx.fill();
   } else {
-    for (const [lx, col] of [[-10, '#c8901f'], [6, '#e7ae32']]) {
-      ctx.strokeStyle = col; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(lx + 4, by + 62); ctx.lineTo(lx + 4, by + 76); ctx.stroke();
-      ctx.fillStyle = '#d99a22'; ctx.beginPath(); ctx.ellipse(lx + 7, by + 79, 8, 5, 0, 0, 7); ctx.fill();
+    const dangle = state === 'play' ? Math.round(Math.sin(t * 20)) * 2 : 0;
+    for (const [lx, c] of [[-12, '#d99a22'], [8, '#e7ae32']]) {
+      px(lx, by + 62, 6, 12 + dangle, c);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(lx + 5, by + 76 + dangle, 7, 4, 0, 0, 7); ctx.fill();
     }
   }
-  // からだ（16×16 マスの四角いキウイ鳥）
-  px(bx, by, N * PX, N * PX, KB[0]);
+  // からだ（16×16 マスの四角いキウイ鳥。角を落としてまるっこく）
+  const cut = (i, j) => (i === 0 || i === N - 1) && (j === 0 || j === N - 1);
+  px(bx + PX, by, (N - 2) * PX, N * PX, KB[0]); px(bx, by + PX, N * PX, (N - 2) * PX, KB[0]);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    if (cut(i, j)) continue;
     let c = KB[(i * 7 + j * 13 + ((i * j) % 5)) % KB.length];
-    if (j === 0) c = '#b07a50';
+    if (j <= 1) c = '#b07a50';
     if (i === 0 || j === N - 1) c = '#7e4f2d';
     px(bx + i * PX, by + j * PX, PX + .6, PX + .6, c);
   }
-  // あたまの毛
-  px(bx + 20, by - 8, 8, 8, '#7e4f2d'); px(bx + 24, by - 12, 4, 4, '#6d4426');
-  // つばさ（走るとゆれる・空中ではぱたぱた）
-  const flap = P.ground ? (run ? Math.round(Math.sin(P.crank * 2)) * PX : 0) : Math.round(Math.sin(t * 30) * 2) * PX;
-  px(bx + 4, by + 28 - flap, 28, 22, '#6f4428'); px(bx + 4, by + 28 - flap, 28, 4, '#7e4f2d');
-  // 目・くちばし・ほっぺ
-  const ex = bx + 42, ey = by + 14;
+  // おなか（すこし明るい）
+  px(bx + 24, by + 40, 28, 16, 'rgba(255,230,190,.22)');
+  // あたまのアホ毛
+  const sway = run ? Math.round(Math.sin(P.crank * 3)) : 0;
+  px(bx + 24, by - 8, 8, 8, '#7e4f2d'); px(bx + 28 + sway * PX, by - 12, 4, 4, '#6d4426');
+  // つばさ（走るとぴょこぴょこ・空中ではぱたぱた）
+  const flap = P.ground ? (run ? Math.round(Math.sin(P.crank * 3)) * PX : 0) : Math.round(Math.sin(t * 30) * 2) * PX;
+  px(bx + 6, by + 30 - flap, 22, 18, '#6f4428'); px(bx + 6, by + 30 - flap, 22, 4, '#7e4f2d');
+  // 目（大きめ・キラキラ）
+  const ex = bx + 38, ey = by + 12;
   if (state === 'crash' || state === 'over') {
-    for (const [dx, dy] of [[0, 0], [8, 0], [4, 4], [0, 8], [8, 8]]) px(ex + dx, ey + dy, 4, 4, '#1c1c1c');
+    for (const [dx, dy] of [[0, 0], [8, 0], [4, 4], [0, 8], [8, 8]]) px(ex + dx, ey + 2 + dy, 4, 4, '#1c1c1c');
   } else {
-    px(ex, ey, 12, 12, '#1c1c1c'); px(ex, ey, 4, 4, '#e8e4dc');
+    const blink = ((t + 1) % 3.2) < 0.12;
+    if (blink) px(ex, ey + 8, 14, 4, '#1c1c1c');
+    else { px(ex, ey, 14, 18, '#1c1c1c'); px(ex + 2, ey + 2, 6, 6, '#fff'); px(ex + 9, ey + 11, 3, 3, '#fff'); }
   }
-  px(ex + 4, ey + 20, 14, 4, '#e88b8b'); // ほっぺ
-  px(bx + 64, by + 28, 12, 8, '#f2b833'); px(bx + 64, by + 36, 9, 4, '#d4961f'); // くちばし
+  // ほっぺ・くちばし
+  px(ex - 2, ey + 24, 16, 6, '#f29a9a');
+  px(bx + 64, by + 26, 10, 8, '#f2b833'); px(bx + 64, by + 34, 7, 4, '#d4961f');
   ctx.restore();
 }
 function drawKiwiMini(x, y) { ctx.fillStyle = '#7a5a2e'; ctx.beginPath(); ctx.ellipse(x, y, 7, 5, 0, 0, 7); ctx.fill(); }
