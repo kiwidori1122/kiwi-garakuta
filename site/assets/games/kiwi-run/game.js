@@ -424,15 +424,27 @@ function drawRider() {
   ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(P.rot);
   const N = 16, bx = -32, run = P.ground && state === 'play';
   const bob = run ? (Math.sin(P.crank * 2) > 0 ? -PX : 0) : 0, by = -100 + bob;
-  // 黄色い足（地上ではとことこ、空中ではたたむ）
-  const legs = (lx, ph, col, foot) => {
-    if (!P.ground || state !== 'play') { px(lx, by + 64, 8, 20, col); px(lx - 2, by + 82, 16, 6, foot); return; }
-    const s = Math.sin(P.crank + ph), up = Math.max(0, s) * 10, fx = Math.round(Math.cos(P.crank + ph) * 10);
-    ctx.strokeStyle = col; ctx.lineWidth = 8; ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.moveTo(lx + 4, by + 62); ctx.lineTo(lx + 4 + fx, -6 - up); ctx.stroke();
-    px(lx - 4 + fx, -6 - up, 18, 6, foot);
-  };
-  legs(-10, Math.PI, '#c8901f', '#b98219'); legs(4, 0, '#e7ae32', '#d99a22');
+  // 黄色い足：地上ではマンガの「ぐるぐる足」、空中ではちょこんとたたむ（足の長さは変えない）
+  ctx.lineCap = 'round';
+  if (run) {
+    const cx = bx + 32, cy = by + 82, a0 = P.crank * 1.6;
+    ctx.fillStyle = 'rgba(240,190,70,.35)'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(217,154,34,.75)'; ctx.lineWidth = 3;
+    for (let k = 0; k < 2; k++) { const a = a0 + k * Math.PI; ctx.beginPath(); ctx.arc(cx, cy, 15, a, a + 1.9); ctx.stroke(); }
+    for (let k = 0; k < 3; k++) {
+      const a = a0 + k * Math.PI * 2 / 3, fx = cx + Math.cos(a) * 13, fy = cy + Math.sin(a) * 13;
+      ctx.strokeStyle = k ? '#e7ae32' : '#c8901f'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = '#d99a22'; ctx.beginPath(); ctx.arc(fx, fy, 6, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#e7ae32'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill();
+  } else {
+    for (const [lx, col] of [[-10, '#c8901f'], [6, '#e7ae32']]) {
+      ctx.strokeStyle = col; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(lx + 4, by + 62); ctx.lineTo(lx + 4, by + 76); ctx.stroke();
+      ctx.fillStyle = '#d99a22'; ctx.beginPath(); ctx.ellipse(lx + 7, by + 79, 8, 5, 0, 0, 7); ctx.fill();
+    }
+  }
   // からだ（16×16 マスの四角いキウイ鳥）
   px(bx, by, N * PX, N * PX, KB[0]);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
