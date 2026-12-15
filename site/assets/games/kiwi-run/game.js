@@ -430,9 +430,9 @@ function drawRider() {
     ctx.strokeStyle = 'rgba(242,184,51,.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(hx, hy, R, 0, 7); ctx.stroke(); // ぐるぐるの残像
     ctx.strokeStyle = 'rgba(242,184,51,.6)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(hx, hy, R - 6, -P.crank * 2, -P.crank * 2 + 4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx, hy, R - 6, P.crank * 2, P.crank * 2 + 4); ctx.stroke();
     for (let k = 0; k < 3; k++) {
-      const a = -P.crank * 2 + k * Math.PI * 2 / 3, fx = hx + Math.cos(a) * R, fy = hy + Math.sin(a) * R;
+      const a = P.crank * 2 + k * Math.PI * 2 / 3, fx = hx + Math.cos(a) * R, fy = hy + Math.sin(a) * R;
       ctx.strokeStyle = k ? '#d99a22' : '#e7ae32'; ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(fx, fy); ctx.stroke();
       ctx.fillStyle = k ? '#d99a22' : '#f2b833'; ctx.beginPath(); ctx.ellipse(fx, fy, 6, 4, a, 0, 7); ctx.fill();
