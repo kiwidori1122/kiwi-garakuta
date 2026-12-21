@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 BASE = 'https://kiwi-garakuta.pages.dev'
+CRUISE_URL = 'https://vtuber-cruise.kiwidori1122.workers.dev/'
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -144,8 +145,12 @@ class Site:
             ('streaming', '/streaming/', '配信者向け'),
             ('viewers', '/stream-trophy/', '視聴者向け'),
             ('games', '/games/kiwi-run/', 'ゲーム'),
+            ('cruise', CRUISE_URL, 'VTuberクルーズ'),
         ]
-        navigation = ''.join(f'<a href="{url}"' + (' aria-current="page"' if path == url else ' aria-current="location"' if key == area and path != '/' else '') + f'>{label}</a>' for key, url, label in nav_items)
+        navigation = ''.join(
+            f'<a href="{url}" rel="noopener noreferrer">{label}</a>' if url.startswith('http')
+            else f'<a href="{url}"' + (' aria-current="page"' if path == url else ' aria-current="location"' if key == area and path != '/' else '') + f'>{label}</a>'
+            for key, url, label in nav_items)
         return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{esc(description)}"><title>{esc(full_title)}</title>
@@ -159,7 +164,7 @@ class Site:
 <nav class="main-nav" aria-label="メインメニュー">{navigation}<a href="/#about">きういについて</a></nav></div></header>
 <main id="main" class="wrap" tabindex="-1">{body}</main>
 <footer class="site-footer"><div class="wrap footer-grid"><div><a class="footer-brand" href="/">{esc(self.settings['site_name'])}</a><p>Windowsソフト、Minecraft MOD、配信を楽しむツールを公開しています。</p></div>
-<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/games/kiwi-run/">ゲーム「きうい走」</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
+<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/games/kiwi-run/">ゲーム「きうい走」</a><a href="{CRUISE_URL}" rel="noopener noreferrer">VTuberクルーズ（新人VTuberをみんなで巡る） ↗</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
 <div>{self.socials()}<p><a href="{esc(self.settings['contact_url'])}" rel="noopener noreferrer">お問い合わせはXのDMへ ↗</a></p></div></div>
 <div class="wrap footer-bottom"><span>各ソフトのライセンスと出典は詳細ページに記載しています。</span><a href="#main">ページの先頭へ ↑</a></div></footer></body></html>'''
 
