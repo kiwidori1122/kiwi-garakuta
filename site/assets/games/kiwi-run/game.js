@@ -82,7 +82,7 @@ const scen = { far: [], mid: [], near: [] };
 
 function initScenery() {
   scen.mid = []; scen.near = []; let x = 0;
-  while (x < W * 2.2) { const w = rnd(70, 140); scen.mid.push({ x, w, h: rnd(90, 210), c: pick(['#6d8f84', '#7f9c8d', '#5e7f78', '#8aa596']), win: Math.random() < 0.8 }); x += w + rnd(4, 24); }
+  while (x < W * 2.2) { const w = rnd(70, 140); scen.mid.push({ x, w, h: rnd(90, 210), c: pick(['#6d8f84', '#7f9c8d', '#5e7f78', '#8aa596']), win: Math.random() < 0.8, s: (Math.random() * 5) | 0 }); x += w + rnd(4, 24); }
   x = 60; while (x < W * 2) { scen.near.push({ x, k: pick(['pole', 'pole', 'vend', 'tree', 'sign']) }); x += rnd(160, 300); }
 }
 function reset() {
@@ -258,7 +258,7 @@ function scroll(dx) {
   for (const b of scen.mid) { b.x -= dx * 0.35; }
   const lastM = scen.mid[scen.mid.length - 1];
   while (scen.mid[0] && scen.mid[0].x + scen.mid[0].w < 0) scen.mid.shift();
-  if (lastM && lastM.x + lastM.w < W * 1.6) { const w = rnd(70, 140); scen.mid.push({ x: lastM.x + lastM.w + rnd(4, 24), w, h: rnd(90, 210), c: pick(['#6d8f84', '#7f9c8d', '#5e7f78', '#8aa596']), win: Math.random() < .8 }); }
+  if (lastM && lastM.x + lastM.w < W * 1.6) { const w = rnd(70, 140); scen.mid.push({ x: lastM.x + lastM.w + rnd(4, 24), w, h: rnd(90, 210), c: pick(['#6d8f84', '#7f9c8d', '#5e7f78', '#8aa596']), win: Math.random() < .8, s: (Math.random() * 5) | 0 }); }
   for (const n of scen.near) n.x -= dx * 0.8;
   while (scen.near[0] && scen.near[0].x < -80) scen.near.shift();
   const lastN = scen.near[scen.near.length - 1];
@@ -306,12 +306,12 @@ function draw() {
   ctx.beginPath(); ctx.moveTo(0, GY);
   for (let x = 0; x <= W; x += 16) { const wx = x + (scen.farX || 0); ctx.lineTo(x, 300 - Math.sin(wx / 160) * 34 - Math.sin(wx / 63) * 14); }
   ctx.lineTo(W, GY); ctx.fill();
-  // buildings
+  // buildings（窓の点灯パターンは建物ごとに固定。スクロールでちらつかない）
   const dark = sk.night;
   for (const b of scen.mid) {
     ctx.fillStyle = dark > .5 ? '#33415e' : b.c; ctx.fillRect(b.x, GY - 40 - b.h, b.w, b.h + 40);
     ctx.fillStyle = dark > .5 ? '#2a3550' : 'rgba(0,0,0,.12)'; ctx.fillRect(b.x, GY - 40 - b.h, b.w, 8);
-    if (b.win) { ctx.fillStyle = dark > .5 ? '#ffe9a0' : 'rgba(255,255,255,.55)'; for (let y = GY - 30 - b.h; y < GY - 60; y += 28) for (let x = b.x + 10; x < b.x + b.w - 18; x += 24) if (((x * 7 + y * 3) | 0) % 5) ctx.fillRect(x, y, 12, 14); }
+    if (b.win) { ctx.fillStyle = dark > .5 ? '#ffe9a0' : 'rgba(255,255,255,.55)'; for (let y = GY - 30 - b.h, j = 0; y < GY - 60; y += 28, j++) for (let x = b.x + 10, i = 0; x < b.x + b.w - 18; x += 24, i++) if ((i * 7 + j * 3 + (b.s | 0)) % 5) ctx.fillRect(x, y, 12, 14); }
   }
   // fence / wall
   ctx.fillStyle = dark > .5 ? '#4b556e' : '#d8d2bf'; ctx.fillRect(0, GY - 46, W, 46);
