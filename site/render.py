@@ -123,6 +123,8 @@ class Site:
             share_image, share_alt = '/assets/screenshots/apex-rank-overlay.png', 'Apexランク表示オーバーレイ'
         elif path == '/stream-hub/':
             share_image, share_alt = '/assets/screenshots/kiwi-stream-hub.png', 'きうい配信まとめパネル'
+        elif path == '/stream-timer/':
+            share_image, share_alt = '/assets/screenshots/stream-timer.png', '作業・耐久タイマーの表示例'
         elif path == '/kiwi-vc/':
             share_image, share_alt = '/assets/screenshots/kiwi-vc.png', 'Kiwi-VC'
         elif path.startswith('/games/'):
@@ -134,7 +136,7 @@ class Site:
             area = 'minecraft'
         elif path.startswith('/games/'):
             area = 'games'
-        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/', '/stream-hub/', '/kiwi-vc/'):
+        elif path in ('/streaming/', '/stream-trophy/streamers/', '/apex-rank-overlay/', '/stream-hub/', '/stream-timer/', '/kiwi-vc/'):
             area = 'streaming'
         elif path.startswith('/stream-trophy/'):
             area = 'viewers'
@@ -165,7 +167,7 @@ class Site:
 <nav class="main-nav" aria-label="メインメニュー">{navigation}<a href="/#about">きういについて</a></nav></div></header>
 <main id="main" class="wrap" tabindex="-1">{body}</main>
 <footer class="site-footer"><div class="wrap footer-grid"><div><a class="footer-brand" href="/">{esc(self.settings['site_name'])}</a><p>Windowsソフト、Minecraft MOD、配信を楽しむツールを公開しています。</p></div>
-<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/games/kiwi-run/">ゲーム「きうい走」</a><a href="{CRUISE_URL}" rel="noopener noreferrer">VTuberクルーズ（新人VTuberをみんなで巡る） ↗</a><a href="{CRUISE_TWITCH_URL}" rel="noopener noreferrer">VTuberクルーズ Twitch便 ↗</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
+<nav aria-label="フッターメニュー"><a href="/#software">Windowsソフト</a><a href="{MODS_ROUTE}">Minecraft MOD</a><a href="/streaming/">配信者向けツール</a><a href="/stream-timer/">作業・耐久タイマー</a><a href="/stream-trophy/">視聴者向け・トロフィーの参加方法</a><a href="/games/kiwi-run/">ゲーム「きうい走」</a><a href="{CRUISE_URL}" rel="noopener noreferrer">VTuberクルーズ（新人VTuberをみんなで巡る） ↗</a><a href="{CRUISE_TWITCH_URL}" rel="noopener noreferrer">VTuberクルーズ Twitch便 ↗</a><a href="/guide/">ダウンロード・使い始め方</a><a href="https://github.com/kiwidori1122/kiwi-garakuta" rel="noopener noreferrer">GitHub・ソースコード ↗</a></nav>
 <div>{self.socials()}<p><a href="{esc(self.settings['contact_url'])}" rel="noopener noreferrer">お問い合わせはXのDMへ ↗</a></p></div></div>
 <div class="wrap footer-bottom"><span>各ソフトのライセンスと出典は詳細ページに記載しています。</span><a href="#main">ページの先頭へ ↑</a></div></footer></body></html>'''
 
@@ -317,6 +319,10 @@ class Site:
 
     def stream_hub(self):
         from stream_hub import DESCRIPTION, ROUTE, TITLE, content
+        return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE)
+
+    def stream_timer(self):
+        from stream_timer import DESCRIPTION, ROUTE, TITLE, content
         return self.page(TITLE, DESCRIPTION, content(self.settings), ROUTE)
 
     def kiwi_vc(self):

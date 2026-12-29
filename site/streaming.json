@@ -1,5 +1,14 @@
 [
   {
+    "name": "作業・耐久タイマー",
+    "url": "/stream-timer/",
+    "purpose": "OBSに表示する",
+    "summary": "作業時間や耐久配信の残り時間を、配信画面に大きく表示。設定ページで作ったURLをOBSに貼るだけで使えます。",
+    "requires": "準備：OBSだけ（インストール・登録不要）",
+    "image": "/assets/screenshots/stream-timer.png",
+    "image_alt": "作業・耐久タイマーの表示例"
+  },
+  {
     "name": "きうい配信まとめパネル",
     "url": "/stream-hub/",
     "purpose": "同時配信する",

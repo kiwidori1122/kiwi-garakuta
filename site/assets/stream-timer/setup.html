@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業・耐久タイマー 設定ページ</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/stream-timer/">← 作業・耐久タイマーの説明</a>
+  <h1>作業・耐久タイマー</h1>
+  <p>作業時間や耐久配信の残り時間を、配信画面に大きく出せます。</p>
+</header>
+<main>
+  <div>
+    <form class="card" id="f" data-view="view.html" data-w="900" data-h="300">
+      <h2><span class="n">1</span>好きなように設定する</h2>
+      <input type="hidden" name="id">
+
+      <h3>どんなタイマー?</h3>
+      <div class="row"><label>種類</label>
+        <div class="choices">
+          <label><input type="radio" name="mode" value="up" checked data-default>経過時間(作業・配信時間)</label>
+          <label><input type="radio" name="mode" value="down">残り時間(耐久・時間制限)</label>
+        </div></div>
+      <div class="row" data-show="mode=down"><label>何時間やる?</label>
+        <div class="inline"><input type="number" name="h" value="1" min="0" max="99" class="w6">時間
+        <input type="number" name="m" value="0" min="0" max="59" class="w6">分</div></div>
+      <div class="row"><label>見出し</label>
+        <input type="text" name="label" value="" placeholder="例: 作業時間 / 耐久のこり / 勉強中"></div>
+      <div class="row" data-show="mode=down"><label>0になったら</label>
+        <input type="text" name="end" value="耐久達成!" placeholder="0になったときに出す文字"></div>
+      <div class="row" data-show="mode=down"><label>紙吹雪</label>
+        <label><input type="checkbox" name="confetti" checked> 0になったら紙吹雪を出す</label></div>
+      <div class="row"><label>スタート</label>
+        <div class="choices">
+          <label><input type="radio" name="start" value="show" checked data-default>OBSに表示されたら</label>
+          <label><input type="radio" name="start" value="stream">OBSで「配信開始」を押したら</label>
+        </div></div>
+      <div class="row"><label>時間の書き方</label>
+        <select name="fmt">
+          <option value="auto" selected>おまかせ(1時間をこえたら 1:00:00)</option>
+          <option value="hms">いつも 0:00:00</option>
+          <option value="ms">いつも 分:秒(90:00 など)</option>
+        </select></div>
+
+      <h3>見た目</h3>
+      <div class="row"><label>字体</label>
+        <select name="font">
+          <option value="rounded" selected>まるゴシック</option>
+          <option value="gothic">ふつうのゴシック(太字)</option>
+          <option value="pop">やわらかい丸文字</option>
+          <option value="dot">ドット文字(レトロゲーム風)</option>
+          <option value="mincho">明朝(和風)</option>
+          <option value="digital">デジタル時計風</option>
+        </select></div>
+      <div class="row"><label>文字の大きさ</label>
+        <div class="inline"><input type="range" name="size" min="20" max="200" value="72" data-unit=""><span>72</span></div></div>
+      <div class="row"><label>文字の色</label>
+        <div class="inline"><input type="color" name="color" value="#ffffff"><span class="hint">メインの数字</span>
+        <input type="color" name="sub" value="#ffffff"><span class="hint">見出し</span></div></div>
+      <div class="row"><label>フチどり</label>
+        <div class="inline"><input type="color" name="stroke" value="#2b2b2b">
+        <input type="range" name="strokew" min="0" max="12" value="4" class="w10" data-unit=""><span>4</span></div></div>
+      <div class="row"><label>うしろの板</label>
+        <div class="choices">
+          <label><input type="radio" name="bg" value="none" checked data-default>なし(透明)</label>
+          <label><input type="radio" name="bg" value="box">あり</label>
+        </div></div>
+      <div class="row" data-show="bg=box"><label>板の色・濃さ</label>
+        <div class="inline"><input type="color" name="boxcolor" value="#000000">
+        <input type="range" name="boxalpha" min="10" max="100" value="60" class="w10" data-unit="%"><span>60%</span></div></div>
+      <div class="row"><label>並べ方</label>
+        <div class="choices">
+          <label><input type="radio" name="align" value="center" checked data-default>まん中</label>
+          <label><input type="radio" name="align" value="left">左よせ</label>
+          <label><input type="radio" name="align" value="right">右よせ</label>
+        </div></div>
+
+      <h3>くわしい設定</h3>
+      <div class="row"><label>続きから</label>
+        <div class="inline"><input type="number" name="stale" value="30" min="1" max="1440" class="w6">分 以上 表示されていなかったら、次は0から始める
+        <span class="hint">OBSを開き直したり、シーンを切り替えたりしても、その時間内なら続きから数えます。</span></div></div>
+
+    </form>
+    <div class="card">
+      <h2>前に作ったURLを直したいとき</h2>
+      <p class="hint">OBSに貼ってあるURLをここに貼って「読み込む」を押すと、設定が元に戻ります。直したら新しいURLをOBSに貼り直してください。</p>
+      <div class="inline"><input type="text" id="loadurl" placeholder="https://..." class="grow"><button type="button" class="btn-s" id="loadbtn">読み込む</button><span id="loadmsg" class="hint"></span></div>
+    </div>
+  </div>
+  <div class="sticky">
+    <div class="card">
+      <h2><span class="n">2</span>見え方をたしかめる</h2>
+      <div class="stage bg-check" id="stage"><iframe id="preview" title="プレビュー"></iframe></div>
+      <div class="toolbar">背景:
+        <button type="button" data-bg="check" class="on">透明(市松)</button>
+        <button type="button" data-bg="dark">暗い</button>
+        <button type="button" data-bg="game">ゲーム画面っぽく</button>
+        <button type="button" id="restart">最初から再生</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="n">3</span>URLをコピーしてOBSに貼る</h2>
+      <textarea id="url" readonly></textarea>
+      <button type="button" class="btn" id="copy">URLをコピー</button>
+      <ol class="steps">
+        <li>OBSの「ソース」の <b>＋</b> を押して <b>「ブラウザ」</b> を選ぶ</li>
+        <li>名前はなんでもOK。「OK」を押す</li>
+        <li>「URL」の欄を全部消して、コピーしたURLを貼る</li>
+        <li>「幅」と「高さ」は <b id="dims"></b> がおすすめ</li>
+        <li>「OK」を押したら、画面の好きな場所にドラッグして置く</li>
+      </ol>
+      <div class="note"><b>配信中に操作したいとき</b><br>
+OBSでこのソースを右クリック →「対話」を開いて、その中で:<br>
+<span class="kbd">クリック</span> 一時停止/再開 ・ <span class="kbd">R</span> 0からやり直し ・ <span class="kbd">↑</span><span class="kbd">↓</span> 1分ずらす</div>
+<details><summary>「配信開始を押したら」がうまく動かないとき</summary>
+<p class="hint">OBSのバージョンが古いと動かないことがあります。そのときは「OBSに表示されたら」にして、配信を始める直前に「対話」で <span class="kbd">R</span> を押してください。</p></details>
+    </div>
+    
+  </div>
+</main>
+<footer><a href="/">きういのガラクタ置き場</a> ・ インストール不要・無料</footer>
+<script src="setup.js"></script>
+</body>
+</html>

@@ -104,7 +104,7 @@ class Document(HTMLParser):
         return [node for node in self.elements if node.tag == tag]
 
 
-STANDALONE_TOOLS = ("assets/apex-rank-overlay/",)
+STANDALONE_TOOLS = ("assets/apex-rank-overlay/", "assets/stream-timer/")
 
 
 class SiteCheck:
