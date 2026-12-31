@@ -111,7 +111,8 @@
 
   F.WEIGHT = { reply: 3, quote: 2, mention: 1, rt: 1 };
 
-  /* 期間でしぼって人ごとに集計。IDを変えた人も、数字のIDが同じなら1人にまとめる */
+  /* 名前も@IDも残っていない人（数字のIDだけの人）は、誰か分からないので外す。
+     期間でしぼって人ごとに集計。IDを変えた人も、数字のIDが同じなら1人にまとめる */
   F.rank = (events, { from = -Infinity, to = Infinity, rt = true } = {}) => {
     const idOf = new Map(), people = new Map();
     for (const e of events) if (e.id && e.handle) idOf.set(e.handle.toLowerCase(), e.id);
@@ -124,7 +125,6 @@
       if (e.at >= p.last) { p.last = e.at; if (e.handle) p.handle = e.handle; }
       if (e.name && e.at >= p.named) { p.named = e.at; p.name = e.name; }
     }
-    /* 数字のIDしか残っていない人は、誰か分からないので順位に入れない */
     return [...people.values()].filter(p => p.handle || p.name).sort((a, b) => b.score - a.score || b.reply - a.reply || b.last - a.last);
   };
   F.years = events => [...new Set(events.map(e => new Date(e.at).getFullYear()))].sort((a, b) => b - a);

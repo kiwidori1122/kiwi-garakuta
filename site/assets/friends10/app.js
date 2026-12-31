@@ -143,11 +143,11 @@
     const targets = everyone().filter(p => p.handle && !p.icon).map(p => ({ p, edit: state.edits.get(p.key) })), note = $('icons-status');
     if (!targets.length) { note.textContent = everyone().some(p => p.icon) ? 'アイコンは全員分そろっています。' : '@IDが入っている人がいません。見た目を直すところで@IDを入れてください。'; return; }
     fetching = true; $('icons').disabled = true;
-    const mode = state.edits, queue = [...targets], missed = []; let done = 0, broken = 0;
+    const mode = state.edits, queue = [...targets], missed = []; let done = 0, broken = 0, unsure = false, limit = false;
     note.textContent = `アイコンを取っています（0/${targets.length}）`;
     const work = async () => {
       for (let t; (t = queue.shift());) {
-        try { const r = await F.fetchIcon(t.p.handle, /^\d+$/.test(t.p.key) ? t.p.key : t.p.isMe ? t.p.accountId : ''); if (r) { setIcon(t.edit, r.icon); t.edit.fresh = r.name; } else missed.push('@' + t.p.handle); } catch { broken++; missed.push('@' + t.p.handle); }
+        try { const r = await F.fetchIcon(t.p.handle, /^\d+$/.test(t.p.key) ? t.p.key : t.p.isMe ? t.p.accountId : ''); if (r) { setIcon(t.edit, r.icon); t.edit.fresh = r.name; unsure ||= r.unsure; } else missed.push('@' + t.p.handle); } catch (error) { broken++; limit ||= error.limit; missed.push('@' + t.p.handle); }
         note.textContent = `アイコンを取っています（${++done}/${targets.length}）`;
       }
     };
@@ -155,7 +155,7 @@
     fetching = false; $('icons').disabled = false;
     if (mode !== state.edits) { note.textContent = ''; return; }
     const got = targets.length - missed.length;
-    note.textContent = !missed.length ? `${got}人分のアイコンを入れました。` : broken === targets.length ? 'アイコンを取れませんでした。時間をおくか、1人ずつアイコン画像を選んでください。' : `${got}人分のアイコンを入れました。取れなかった人：${missed.join('、')}`;
+    note.textContent = [got ? `${got}人分のアイコンを入れました。` : 'アイコンを取れませんでした。', got && missed.length ? `取れなかった人：${missed.join('、')}。` : '', limit ? '取得サービスの1日の上限になったので、残りは明日か、アイコン画像を自分で選んでください。' : missed.length ? 'その人を選んで、アイコン画像を自分で入れられます。' : '', unsure ? '違う人のアイコンになっていないか、保存の前に見てください。' : ''].join('');
     refresh();
   }
 

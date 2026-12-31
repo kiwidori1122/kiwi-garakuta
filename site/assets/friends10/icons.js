@@ -12,21 +12,21 @@
     bitmap.close(); return canvas;
   };
 
-  /* 戻り値: { icon, name } 。見つからなければ null。id が違えば、同じ@IDを別の人が使っているので使わない */
+  /* 戻り値: { icon, name, unsure } 。見つからなければ null。id が違えば、同じ@IDを別の人が使っているので使わない。予備の取り方では id を確かめられないので unsure にする */
   F.fetchIcon = async (handle, id) => {
     try {
       const r = await get('https://api.fxtwitter.com/' + encodeURIComponent(handle));
-      /* 実在する人でも404になることがあるので、見つからなくても次の取り方をためす */
+      /* 実在する人にも404を返す日があるので、404でも予備の取り方へ進む */
       if (r.ok) {
         const user = (await r.json()).user;
         if (user && id && user.id && String(user.id) !== String(id)) return null;
         const url = (user?.avatar_url || '').replace(/_normal(\.\w+)$/, '_400x400$1');
-        if (/^https:\/\/(pbs|abs)\.twimg\.com\//.test(url)) { const image = await get(url); if (image.ok) return { icon: await F.iconFromBlob(await image.blob()), name: user.name || '' }; }
+        if (/^https:\/\/(pbs|abs)\.twimg\.com\//.test(url)) { const image = await get(url); if (image.ok) return { icon: await F.iconFromBlob(await image.blob()), name: user.name || '', unsure: false }; }
       }
     } catch { /* 次の取り方をためす */ }
     const r = await get('https://unavatar.io/x/' + encodeURIComponent(handle) + '?fallback=false');
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error('icon ' + r.status);
-    return { icon: await F.iconFromBlob(await r.blob()), name: '' };
+    if (!r.ok) throw Object.assign(new Error('icon ' + r.status), { limit: r.status === 429 });
+    return { icon: await F.iconFromBlob(await r.blob()), name: '', unsure: true };
   };
 })();
