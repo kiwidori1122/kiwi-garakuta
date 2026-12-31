@@ -1,5 +1,14 @@
 [
   {
+    "name": "なかよし10人イラスト",
+    "url": "/friends10/",
+    "purpose": "Xで楽しむ",
+    "summary": "Xのアーカイブから、よく絡んだ上位10人を集計してちびキャラの集合イラストに。髪型や色を直して、画像で保存できます。",
+    "requires": "準備：Xのアーカイブ（なくても名前を入れて作れます）",
+    "image": "/assets/screenshots/friends10.png",
+    "image_alt": "ちびキャラ11人の集合イラストの作例"
+  },
+  {
     "name": "作業・耐久タイマー",
     "url": "/stream-timer/",
     "purpose": "OBSに表示する",

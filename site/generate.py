@@ -77,7 +77,7 @@ def main():
     if DIST.resolve().parent != ROOT.resolve() or DIST.is_symlink() or getattr(DIST, 'is_junction', lambda: False)():
         raise ValueError('Output must be a normal directory inside this project')
     site = Site(settings, support, catalog, discovery, downloads)
-    pages = {'/': site.home(), '/guide/': site.guide(), '/streaming/': site.streaming(), '/stream-trophy/': site.stream_trophy(), '/stream-trophy/streamers/': site.stream_trophy_streamers(), '/apex-rank-overlay/': site.apex_overlay(), '/stream-hub/': site.stream_hub(), '/stream-timer/': site.stream_timer(), '/kiwi-vc/': site.kiwi_vc(), '/kiwi-helper/': site.kiwi_helper(), '/games/kiwi-run/': site.kiwi_run(), '/404.html': site.not_found()}
+    pages = {'/': site.home(), '/guide/': site.guide(), '/streaming/': site.streaming(), '/stream-trophy/': site.stream_trophy(), '/stream-trophy/streamers/': site.stream_trophy_streamers(), '/apex-rank-overlay/': site.apex_overlay(), '/stream-hub/': site.stream_hub(), '/stream-timer/': site.stream_timer(), '/friends10/': site.friends10(), '/kiwi-vc/': site.kiwi_vc(), '/kiwi-helper/': site.kiwi_helper(), '/games/kiwi-run/': site.kiwi_run(), '/404.html': site.not_found()}
     pages[MODS_ROUTE] = minecraft_index(site)
     pages[COMPASS_ROUTE] = compass(site)
     pages.update({f'/tools/{tool["slug"]}/': site.tool(tool) for tool in catalog})
@@ -112,6 +112,9 @@ def main():
 /assets/stream-timer/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self'; font-src 'self' https://fonts.gstatic.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+/friends10/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.fxtwitter.com https://pbs.twimg.com https://abs.twimg.com https://unavatar.io; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 ''', encoding='utf8', newline='\n')
     from check import SiteCheck
     report = SiteCheck(DIST, catalog, BASE + '/').run(ROOT / 'site/discovery.json')
