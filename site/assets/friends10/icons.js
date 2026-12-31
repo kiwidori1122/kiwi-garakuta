@@ -16,7 +16,7 @@
   F.fetchIcon = async (handle, id) => {
     try {
       const r = await get('https://api.fxtwitter.com/' + encodeURIComponent(handle));
-      if (r.status === 404) return null;
+      /* 実在する人でも404になることがあるので、見つからなくても次の取り方をためす */
       if (r.ok) {
         const user = (await r.json()).user;
         if (user && id && user.id && String(user.id) !== String(id)) return null;

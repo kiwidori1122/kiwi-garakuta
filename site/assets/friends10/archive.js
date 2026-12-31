@@ -124,7 +124,8 @@
       if (e.at >= p.last) { p.last = e.at; if (e.handle) p.handle = e.handle; }
       if (e.name && e.at >= p.named) { p.named = e.at; p.name = e.name; }
     }
-    return [...people.values()].sort((a, b) => b.score - a.score || b.reply - a.reply || b.last - a.last);
+    /* 数字のIDしか残っていない人は、誰か分からないので順位に入れない */
+    return [...people.values()].filter(p => p.handle || p.name).sort((a, b) => b.score - a.score || b.reply - a.reply || b.last - a.last);
   };
   F.years = events => [...new Set(events.map(e => new Date(e.at).getFullYear()))].sort((a, b) => b - a);
 })();
